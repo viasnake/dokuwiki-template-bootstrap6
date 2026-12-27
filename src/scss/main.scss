@@ -1,0 +1,24 @@
+// ============================================================================
+// Bootstrap 6 Template for DokuWiki — Master Stylesheet Architecture
+// ============================================================================
+// Strict 4-stage cascade contract:
+//   1. Bootstrap 6 core (declares @layer colors..utilities)
+//   2. Unlayered Design Tokens & Orthogonal Setting Matrix (_tokens)
+//   3. Pure Template Shell & Content inside @layer custom (_shell, _prose, _compat)
+//      -> Respects Bootstrap 6 @layer utilities (d-none, lg:d-block, print:d-none, etc.)
+//   4. Unlayered DokuWiki Core & Plugin Normalization (_dokuwiki-reset, _forms, _admin, _icons)
+//      -> Cleanly supersedes DokuWiki's unlayered lib/exe/css.php (all.css, screen.css, plugin CSS)
+//      -> Never sets display/margin properties that collide with BS6 @layer utilities on the same element.
+
+@use "bootstrap/dist/css/bootstrap.min.css";
+
+@use "tokens";
+
+@use "shell";
+@use "prose";
+@use "compat";
+
+@use "dokuwiki-reset";
+@use "forms";
+@use "admin";
+@use "icons";

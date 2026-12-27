@@ -1,0 +1,98 @@
+// ============================================================================
+// Unlayered DokuWiki Core & jQuery UI Normalization
+// ============================================================================
+// DokuWiki's lib/exe/css.php emits lib/styles/all.css, screen.css, geshi.less,
+// and jQuery UI smoothness.css UNLAYERED. All global resets that neutralize
+// those unlayered rules live here in ONE place under .tpl_bootstrap6.
+
+.tpl_bootstrap6 {
+  // Neutralize lib/styles/all.css global `svg { width: auto; height: 1.2em; }`
+  svg.dw-icon {
+    width: 1em;
+    height: 1em;
+  }
+
+  // Prevent DokuWiki's <td class="check"> (e.g., ACL / User Manager) from inheriting BS6 .check styles
+  td.check,
+  th.check {
+    appearance: auto;
+    display: table-cell;
+    width: auto;
+    height: auto;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: none;
+    text-align: center;
+    vertical-align: middle;
+
+    &::before {
+      display: none;
+      content: none;
+    }
+  }
+
+  // Modernize DokuWiki's unlayered lib/styles/screen.css status banners
+  #dw__msgarea {
+    div.error,
+    div.info,
+    div.success,
+    div.notify {
+      background-image: none;
+      padding: 0.75rem 1rem;
+      border-radius: var(--bs-radius-5);
+      font-size: var(--bs-font-size-sm);
+      margin-bottom: 0.875rem;
+    }
+
+    div.error {
+      background-color: var(--bs-danger-bg-subtle);
+      border-color: var(--bs-danger-border);
+      color: var(--bs-danger-fg-emphasis);
+    }
+
+    div.info {
+      background-color: var(--bs-info-bg-subtle);
+      border-color: var(--bs-info-border);
+      color: var(--bs-info-fg-emphasis);
+    }
+
+    div.success {
+      background-color: var(--bs-success-bg-subtle);
+      border-color: var(--bs-success-border);
+      color: var(--bs-success-fg-emphasis);
+    }
+
+    div.notify {
+      background-color: var(--bs-warning-bg-subtle);
+      border-color: var(--bs-warning-border);
+      color: var(--bs-warning-fg-emphasis);
+    }
+  }
+
+  // Dark-mode safe GeSHi syntax highlighting tokens
+  .code {
+    .kw1, .kw2, .kw3, .kw4 { color: light-dark(#7c3aed, #c4b5fd); }
+    .co1, .co2, .coMULTI { color: var(--bs-fg-3); font-style: italic; }
+    .st0, .st_h { color: light-dark(#15803d, #86efac); }
+    .nu0 { color: light-dark(#b45309, #fcd34d); }
+    .me1, .me2 { color: light-dark(#0369a1, #7dd3fc); }
+    .re0, .re1 { color: light-dark(#be123c, #fda4af); }
+  }
+
+  // Dark-mode safe jQuery UI dialog / popup normalization
+  .JSpopup,
+  #link__wiz,
+  .ui-widget-content {
+    background-color: var(--dw-card-bg);
+    color: var(--bs-fg-body);
+    border-color: var(--bs-border-body);
+  }
+
+  .ui-widget-header {
+    background-color: var(--bs-bg-1);
+    background-image: none;
+    color: var(--bs-fg-body);
+    border-color: var(--bs-border-subtle);
+  }
+}

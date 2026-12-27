@@ -1,0 +1,436 @@
+// ============================================================================
+// DokuWiki Article Typography, Tables, Code Blocks, Diffs, Search, Recent, Sitemap
+// ============================================================================
+
+@layer custom {
+  .dw-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.18em;
+    fill: currentcolor;
+    flex-shrink: 0;
+  }
+
+  // Inside any flex / inline-flex row, remove negative baseline offset for exact optical centering
+  .d-flex > .dw-icon,
+  .d-inline-flex > .dw-icon,
+  .d-flex > span > .dw-icon,
+  .d-inline-flex > span > .dw-icon,
+  .breadcrumb-link > .dw-icon,
+  .nav-link > .dw-icon,
+  .menu-item > .dw-icon,
+  .dw-tool-link > .dw-icon,
+  .dw-nav-ghost-btn > .dw-icon,
+  .dw-nav-primary-btn > .dw-icon,
+  .dw-secedit-btn > .dw-icon,
+  .dw-toc-title > .dw-icon,
+  .dw-toc-chevron > .dw-icon,
+  .dw-license-icon > .dw-icon,
+  .dw-btt-btn > .dw-icon,
+  .dw-brand-mark > .dw-icon,
+  button > .dw-icon {
+    display: block;
+    vertical-align: middle;
+  }
+
+  // Wiki page article typography
+  .dw-content {
+    overflow-wrap: break-word;
+    line-height: 1.75;
+    font-size: var(--dw-prose-size);
+
+    p {
+      margin-bottom: 1.05rem;
+    }
+
+    ul, ol {
+      margin-bottom: 1.05rem;
+      padding-inline-start: 1.5rem;
+
+      li {
+        margin-bottom: 0.35rem;
+      }
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      position: relative;
+      font-family: var(--dw-heading-font-family);
+      margin-top: 2.25rem;
+      margin-bottom: 0.875rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+      color: var(--bs-fg-body);
+    }
+
+    h1 { font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem); margin-bottom: 1.125rem; }
+    h2 { font-size: clamp(1.3rem, 1.15rem + 0.45vw, 1.55rem); }
+    h3 { font-size: 1.175rem; }
+    h4 { font-size: 1.025rem; }
+
+    h1:first-child,
+    h2:first-child {
+      margin-top: 0;
+    }
+
+    h2 {
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--bs-border-subtle);
+    }
+
+    .dw-anchor-link {
+      margin-inline-start: 0.4rem;
+      color: var(--bs-fg-3);
+      text-decoration: none;
+      opacity: 0;
+      font-weight: 400;
+      transition: opacity 0.15s ease, color 0.15s ease;
+
+      &:hover,
+      &:focus-visible {
+        opacity: 1;
+        color: var(--bs-primary-fg);
+      }
+    }
+
+    h1:hover .dw-anchor-link,
+    h2:hover .dw-anchor-link,
+    h3:hover .dw-anchor-link,
+    h4:hover .dw-anchor-link,
+    h5:hover .dw-anchor-link,
+    h6:hover .dw-anchor-link {
+      opacity: 0.85;
+    }
+
+    // Links
+    a {
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+
+    a.wikilink1 {
+      text-decoration-color: color-mix(in oklch, var(--bs-link-color) 40%, transparent);
+
+      &:hover {
+        text-decoration-color: currentcolor;
+      }
+    }
+
+    a.wikilink2 {
+      color: var(--bs-danger-fg);
+      text-decoration: underline dashed 1px;
+      text-underline-offset: 0.22em;
+      text-decoration-color: color-mix(in oklch, var(--bs-danger-fg) 60%, transparent);
+
+      &:hover {
+        text-decoration-color: var(--bs-danger-fg);
+      }
+    }
+
+    a.urlextern::after {
+      content: " ↗";
+      font-size: 0.78em;
+      opacity: 0.65;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    // Images
+    img.media,
+    img.medialeft,
+    img.mediaright,
+    img.mediacenter {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--bs-radius-4);
+    }
+
+    img.medialeft {
+      margin: 0.25rem 1rem 0.5rem 0;
+    }
+
+    img.mediaright {
+      margin: 0.25rem 0 0.5rem 1rem;
+    }
+
+    // Blockquotes
+    blockquote {
+      padding: 0.875rem 1.125rem;
+      margin-block: 1.25rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-inline-start: 4px solid var(--bs-primary-base);
+      background-color: var(--bs-bg-1);
+      border-radius: var(--bs-radius-4);
+      color: var(--bs-fg-1);
+      font-size: 0.9375rem;
+
+      > :last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    // Code blocks & inline code
+    :not(pre) > code {
+      padding: 0.125rem 0.4rem;
+      border-radius: var(--bs-radius-3);
+      border: 1px solid var(--bs-border-subtle);
+      background-color: var(--bs-bg-1);
+      color: var(--bs-fg-body);
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    pre {
+      padding: 1rem 1.125rem;
+      margin-block: 1.125rem;
+      border-radius: var(--bs-radius-5);
+      border: 1px solid var(--bs-border-subtle);
+      background-color: var(--bs-bg-1);
+      color: var(--bs-fg-body);
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+
+      code {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        border-radius: 0;
+        color: inherit;
+      }
+    }
+
+    dl.code,
+    dl.file {
+      margin-block: 1.125rem;
+
+      dt {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.35rem 0.75rem;
+        font-size: var(--bs-font-size-xs);
+        font-family: var(--dw-font-mono);
+        font-weight: 600;
+        background-color: var(--bs-bg-2);
+        border: 1px solid var(--bs-border-subtle);
+        border-bottom: 0;
+        border-radius: var(--bs-radius-4) var(--bs-radius-4) 0 0;
+      }
+
+      dd {
+        margin: 0;
+
+        pre {
+          margin-top: 0;
+          border-top-left-radius: 0;
+        }
+      }
+    }
+
+    // DokuWiki built-in code copy button
+    .code-copy-btn {
+      padding: 0.2rem 0.45rem;
+      font-size: var(--bs-font-size-xs);
+      border: 1px solid var(--bs-border-body);
+      border-radius: var(--bs-radius-3);
+      background-color: var(--bs-bg-body);
+      color: var(--bs-fg-2);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+
+      &:hover {
+        background-color: var(--bs-bg-2);
+        color: var(--bs-fg-body);
+      }
+    }
+
+    // Tables
+    .dw-table-wrap {
+      overflow-x: auto;
+      margin-block: 1.25rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-5);
+    }
+
+    table.inline {
+      width: 100%;
+      margin-bottom: 0;
+      border-collapse: collapse;
+      font-size: var(--bs-font-size-sm);
+
+      th,
+      td {
+        padding: 0.625rem 0.875rem;
+        border-bottom: 1px solid var(--bs-border-subtle);
+        border-inline-end: 1px solid var(--bs-border-subtle);
+        vertical-align: top;
+
+        &:last-child {
+          border-inline-end: 0;
+        }
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      th {
+        background-color: var(--bs-bg-1);
+        font-weight: 600;
+        color: var(--bs-fg-body);
+        white-space: nowrap;
+      }
+
+      tbody tr:nth-of-type(even) > td {
+        background-color: color-mix(in oklch, var(--bs-bg-1) 45%, transparent);
+      }
+
+      tbody tr:hover > td {
+        background-color: var(--bs-bg-2);
+      }
+    }
+
+    // Optical alignment for small inline icons, smileys, and avatars next to Japanese/Latin text
+    img.icon,
+    img.smiley,
+    p img:not(.media):not(.medialeft):not(.mediaright):not(.mediacenter),
+    li img:not(.media):not(.medialeft):not(.mediaright):not(.mediacenter),
+    td img:not(.media):not(.medialeft):not(.mediaright):not(.mediacenter) {
+      vertical-align: -0.2em;
+    }
+
+    a.interwiki {
+      background-position: 0 54%;
+    }
+
+    // Section edit buttons — quiet and unobtrusive until hovered
+    .secedit {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -0.25rem;
+      margin-bottom: 0.75rem;
+      opacity: 0.45;
+      transition: opacity 0.15s ease;
+
+      &:hover,
+      &:focus-within {
+        opacity: 1;
+      }
+
+      button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        line-height: 1.25;
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--bs-fg-3);
+
+        &:hover,
+        &:focus-visible {
+          border-color: var(--bs-border-body);
+          background-color: var(--bs-bg-1);
+          color: var(--bs-fg-body);
+        }
+      }
+    }
+
+    // Footnotes — keep marker inline with footnote text
+    .footnotes {
+      margin-top: 2.25rem;
+      padding-top: 1.125rem;
+      border-top: 1px solid var(--bs-border-subtle);
+      font-size: var(--bs-font-size-sm);
+      color: var(--bs-fg-2);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      .fn {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+
+        sup {
+          flex-shrink: 0;
+          top: 0;
+          font-size: var(--bs-font-size-xs);
+          font-weight: 600;
+        }
+
+        .content {
+          flex: 1 1 auto;
+        }
+      }
+    }
+
+    // Search results
+    .search_results {
+      dt {
+        font-size: var(--bs-font-size-md);
+        font-weight: 600;
+        margin-top: 1rem;
+      }
+
+      dd.snippet {
+        color: var(--bs-fg-2);
+        font-size: var(--bs-font-size-sm);
+        margin-bottom: 0.25rem;
+      }
+
+      .search_hit {
+        background-color: var(--bs-warning-bg-subtle);
+        color: var(--bs-warning-fg-emphasis);
+        padding: 0.05rem 0.2rem;
+        border-radius: var(--bs-radius-2);
+      }
+    }
+
+    // Admin menu grid
+    ul.admin_tasks,
+    ul.admin_plugins {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: 0.75rem;
+      list-style: none;
+      padding: 0;
+
+      li a {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--bs-border-subtle);
+        border-radius: var(--bs-radius-5);
+        background-color: var(--bs-bg-1);
+        color: var(--bs-fg-body);
+        text-decoration: none;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+
+        &:hover {
+          border-color: var(--bs-primary-border);
+          background-color: var(--bs-primary-bg-subtle);
+          color: var(--bs-primary-fg);
+        }
+      }
+
+      .icon svg {
+        width: 1.5rem;
+        height: 1.5rem;
+        fill: currentcolor;
+      }
+    }
+
+    // Index / Sitemap tree
+    #index__tree ul.idx {
+      list-style: none;
+      padding-inline-start: 1.25rem;
+
+      li {
+        margin-block: 0.25rem;
+      }
+    }
+  }
+}

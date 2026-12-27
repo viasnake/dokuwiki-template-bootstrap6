@@ -1,0 +1,557 @@
+<?php
+
+declare(strict_types=1);
+
+namespace viasnake\dokuwiki\template\bootstrap6;
+
+use dokuwiki\Extension\Event;
+use dokuwiki\Menu\Item\AbstractItem;
+use dokuwiki\Menu\PageMenu;
+use dokuwiki\Menu\SiteMenu;
+use dokuwiki\Menu\UserMenu;
+
+/**
+ * Core template service for the Bootstrap 6 DokuWiki template.
+ *
+ * @license Apache-2.0
+ */
+final class Template
+{
+    private static ?self $instance = null;
+
+    private function __construct()
+    {
+    }
+
+    public static function getInstance(): self
+    {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
+    public function getConf(string $key, mixed $default = null): mixed
+    {
+        $val = tpl_getConf($key);
+        return $val === false ? $default : $val;
+    }
+
+    public function getBool(string $key, bool $default = false): bool
+    {
+        $val = $this->getConf($key, $default);
+        return (bool) $val;
+    }
+
+    public function getString(string $key, string $default = ''): string
+    {
+        $val = $this->getConf($key, $default);
+        return is_string($val) ? $val : (string) $default;
+    }
+
+    public function getChoice(string $key, array $allowed, string $default): string
+    {
+        $val = $this->getString($key, $default);
+        return in_array($val, $allowed, true) ? $val : $default;
+    }
+
+    public function isLoggedIn(): bool
+    {
+        return !empty($_SERVER['REMOTE_USER']);
+    }
+
+    public function shouldShow(string $settingKey): bool
+    {
+        return match ($this->getString($settingKey, 'always')) {
+            'always' => true,
+            'logged' => $this->isLoggedIn(),
+            default  => false,
+        };
+    }
+
+    public function getStylePreset(): string
+    {
+        return $this->getChoice('stylePreset', ['modern', 'minimal', 'editorial', 'flatly', 'classic'], 'modern');
+    }
+
+    public function getAccentColor(): string
+    {
+        return $this->getChoice('accentColor', ['indigo', 'blue', 'teal', 'emerald', 'violet', 'amber', 'rose', 'slate'], 'indigo');
+    }
+
+    public function getCustomAccentColor(): string
+    {
+        $raw = trim($this->getString('customAccentColor'));
+        if ($raw === '') {
+            return '';
+        }
+        // Strict allowlist for safe CSS color literals (hex, rgb/hsl/oklch/lab/color-mix, named color)
+        if (preg_match('/^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,24}|(rgb|rgba|hsl|hsla|oklch|oklab|lch|lab)\([0-9a-zA-Z.%+\-\s\/,]+\))$/', $raw)) {
+            return $raw;
+        }
+        return '';
+    }
+
+    public function getDefaultColorMode(): string
+    {
+        return $this->getChoice('defaultColorMode', ['auto', 'light', 'dark'], 'auto');
+    }
+
+    public function getNavbarStyle(): string
+    {
+        return $this->getChoice('navbarStyle', ['surface', 'dark', 'accent', 'transparent'], 'surface');
+    }
+
+    public function getContentSurface(): string
+    {
+        return $this->getChoice('contentSurface', ['clean', 'card', 'bordered'], 'clean');
+    }
+
+    public function getSidebarStyle(): string
+    {
+        return $this->getChoice('sidebarStyle', ['rail', 'minimal', 'card'], 'rail');
+    }
+
+    public function getReadingWidth(): string
+    {
+        return $this->getChoice('readingWidth', ['optimal', 'wide', 'full'], 'optimal');
+    }
+
+    public function getSearchStyle(): string
+    {
+        if (!$this->shouldShow('showSearchForm')) {
+            return 'none';
+        }
+        return $this->getChoice('searchStyle', ['dialog', 'inline', 'none'], 'dialog');
+    }
+
+    public function getPageToolsStyle(): string
+    {
+        if (!$this->shouldShow('showPageTools')) {
+            return 'none';
+        }
+        return $this->getChoice('pageToolsStyle', ['compact', 'toolbar', 'none'], 'compact');
+    }
+
+    public function getFooterLayout(): string
+    {
+        return $this->getChoice('footerLayout', ['detailed', 'minimal', 'none'], 'detailed');
+    }
+
+    public function getContainerClass(): string
+    {
+        return match ($this->getChoice('containerWidth', ['standard', 'wide', 'fluid'], 'wide')) {
+            'standard' => 'dw-container-standard',
+            'fluid'    => 'dw-container-fluid',
+            default    => 'dw-container-wide',
+        };
+    }
+
+    /**
+     * Build attributes for the root <html> element driving all CSS design tokens.
+     */
+    public function getHtmlAttributes(): string
+    {
+        global $conf, $lang;
+
+        $attrs = [
+            'lang'                       => (string) ($conf['lang'] ?? 'en'),
+            'dir'                        => (string) ($lang['direction'] ?? 'ltr'),
+            'data-bs-theme'              => $this->getDefaultColorMode(),
+            'data-dw-default-color-mode' => $this->getDefaultColorMode(),
+            'data-bs6-preset'            => $this->getStylePreset(),
+            'data-bs6-accent'            => $this->getAccentColor(),
+            'data-bs6-navbar'            => $this->getNavbarStyle(),
+            'data-bs6-surface'           => $this->getContentSurface(),
+            'data-bs6-radius'            => $this->getChoice('borderRadius', ['sharp', 'default', 'rounded', 'pill'], 'default'),
+            'data-bs6-font'              => $this->getChoice('fontFamily', ['sans', 'system', 'serif', 'mono'], 'sans'),
+            'data-bs6-size'              => $this->getChoice('fontSize', ['compact', 'default', 'comfortable'], 'default'),
+            'data-bs6-reading'           => $this->getReadingWidth(),
+            'class'                      => 'no-js',
+        ];
+
+        $customColor = $this->getCustomAccentColor();
+        if ($customColor !== '') {
+            $attrs['style'] = '--dw-accent:' . $customColor . ';';
+        }
+
+        return buildAttributes($attrs);
+    }
+
+    public function getNavbarAttributes(): string
+    {
+        $classes = ['navbar', 'lg:navbar-expand', 'print:d-none'];
+
+        $position = $this->getChoice('navbarPosition', ['sticky', 'fixed', 'static'], 'sticky');
+        if ($position === 'sticky') {
+            $classes[] = 'sticky-top';
+        } elseif ($position === 'fixed') {
+            $classes[] = 'fixed-top';
+        }
+
+        $navbarStyle = $this->getNavbarStyle();
+        if ($this->getBool('navbarTranslucent', true) && $navbarStyle !== 'transparent') {
+            $classes[] = 'navbar-translucent';
+        }
+
+        $attrs = [
+            'id'                    => 'dw__navbar',
+            'class'                 => implode(' ', $classes),
+            'data-dw-navbar-style'  => $navbarStyle,
+        ];
+
+        if (
+            in_array($navbarStyle, ['dark', 'accent'], true)
+            || ($navbarStyle === 'surface' && $this->getStylePreset() === 'flatly')
+        ) {
+            $attrs['data-bs-theme'] = 'dark';
+        }
+
+        return buildAttributes($attrs);
+    }
+
+    public function getHomeUrl(): string
+    {
+        $custom = trim($this->getString('homePageURL'));
+        return $custom !== '' ? $custom : wl();
+    }
+
+    public function getBrandLogoMode(): string
+    {
+        return $this->getChoice('brandLogoMode', ['icon', 'image', 'none'], 'icon');
+    }
+
+    /**
+     * Resolve the explicit custom logo URL when brandLogoMode === 'image'.
+     * Never scans fallback media paths implicitly and never falls back to the built-in icon.
+     */
+    public function getBrandLogoUrl(): ?string
+    {
+        if ($this->getBrandLogoMode() !== 'image') {
+            return null;
+        }
+
+        $raw = trim($this->getString('brandLogoImage', ':wiki:logo.png'));
+        if ($raw === '') {
+            return null;
+        }
+
+        // Explicit external/root-relative URL (strictly allow http(s):// or single leading /)
+        if (preg_match('#^(https?://|/[^/])[^\s<>"\']+$#i', $raw)) {
+            return $raw;
+        }
+
+        // Explicit DokuWiki media ID (supports svg, png, webp, jpg, jpeg, gif, avif)
+        $mediaId = cleanID($raw);
+        if ($mediaId === '') {
+            return null;
+        }
+
+        $ext = strtolower(pathinfo($mediaId, PATHINFO_EXTENSION));
+        if (!in_array($ext, ['svg', 'png', 'webp', 'jpg', 'jpeg', 'gif', 'avif'], true)) {
+            return null;
+        }
+
+        $canonicalId = ':' . ltrim($mediaId, ':');
+        if (is_file(mediaFN($canonicalId))) {
+            return ml($canonicalId);
+        }
+
+        return null;
+    }
+
+    public function getNavbarPage(): ?string
+    {
+        $pageName = trim($this->getString('navbarPage', 'navbar'));
+        if ($pageName === '') {
+            return null;
+        }
+        $found = page_findnearest($pageName);
+        return $found ?: null;
+    }
+
+    public function getSidebarPage(string $side): ?string
+    {
+        global $conf, $ACT;
+
+        if ($ACT !== 'show') {
+            return null;
+        }
+
+        $pos = $this->getChoice('sidebarPosition', ['left', 'right', 'both', 'none'], 'left');
+        if ($side === 'left' && !in_array($pos, ['left', 'both'], true)) {
+            return null;
+        }
+        if ($side === 'right' && !in_array($pos, ['right', 'both'], true)) {
+            return null;
+        }
+
+        $pageName = $side === 'left'
+            ? (string) ($conf['sidebar'] ?? 'sidebar')
+            : $this->getString('rightSidebar', 'rightsidebar');
+
+        if ($pageName === '') {
+            return null;
+        }
+
+        $found = page_findnearest($pageName);
+        return $found ?: null;
+    }
+
+    public function hasLeftSidebar(): bool
+    {
+        return $this->getSidebarPage('left') !== null;
+    }
+
+    public function hasRightSidebar(): bool
+    {
+        return $this->getSidebarPage('right') !== null;
+    }
+
+    public function getPrimaryMobileSidebarSide(): ?string
+    {
+        if ($this->hasLeftSidebar()) {
+            return 'left';
+        }
+        if ($this->hasRightSidebar()) {
+            return 'right';
+        }
+        return null;
+    }
+
+    /**
+     * Resolve structured TOC items for the current page via DokuWiki metadata / events.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getTocItems(): array
+    {
+        global $TOC, $ACT, $ID, $REV, $INFO, $conf;
+
+        if ($this->getChoice('tocLayout', ['aside', 'inline', 'none'], 'aside') === 'none') {
+            return [];
+        }
+
+        $toc = [];
+        if (is_array($TOC)) {
+            $toc = $TOC;
+        } elseif (($ACT === 'show' || str_starts_with((string) $ACT, 'export')) && !$REV && !empty($INFO['exists'])) {
+            $meta = p_get_metadata($ID, '', METADATA_RENDER_USING_CACHE);
+            $tocok = $meta['internal']['toc'] ?? true;
+            $raw = $meta['description']['tableofcontents'] ?? null;
+            if ($tocok && is_array($raw) && !empty($conf['tocminheads']) && count($raw) >= (int) $conf['tocminheads']) {
+                $toc = $raw;
+            }
+        } elseif ($ACT === 'admin') {
+            $plugin = plugin_getRequestAdminPlugin();
+            if ($plugin) {
+                $toc = $plugin->getTOC();
+                $TOC = $toc;
+            }
+        }
+
+        Event::createAndTrigger('TPL_TOC_RENDER', $toc, null, false);
+        return is_array($toc) ? $toc : [];
+    }
+
+    /**
+     * Render nested <ul> TOC markup suitable for Bootstrap 6 ScrollSpy.
+     *
+     * @param array<int, array<string, mixed>> $items
+     */
+    public function renderTocList(array $items): string
+    {
+        if (empty($items)) {
+            return '';
+        }
+
+        $html = '<ul class="toc nav flex-column">';
+        $minLevel = min(array_map(static fn($i) => (int) ($i['level'] ?? 1), $items));
+
+        foreach ($items as $item) {
+            $level = max(0, (int) ($item['level'] ?? $minLevel) - $minLevel);
+            $href = !empty($item['link'])
+                ? (string) $item['link']
+                : '#' . ltrim((string) ($item['hid'] ?? ''), '#');
+            $title = hsc((string) ($item['title'] ?? ''));
+            $indent = $level > 0 ? ' style="padding-inline-start:' . ($level * 0.85) . 'rem"' : '';
+
+            $html .= '<li class="nav-item"' . $indent . '>';
+            $html .= '<a class="nav-link" href="' . hsc($href) . '">' . $title . '</a>';
+            $html .= '</li>';
+        }
+
+        $html .= '</ul>';
+        return $html;
+    }
+
+    /**
+     * @return AbstractItem[]
+     */
+    public function getSiteMenuItems(): array
+    {
+        return (new SiteMenu())->getItems();
+    }
+
+    /**
+     * @return AbstractItem[]
+     */
+    public function getPageMenuItems(): array
+    {
+        return (new PageMenu())->getItems();
+    }
+
+    /**
+     * @return AbstractItem[]
+     */
+    public function getUserMenuItems(): array
+    {
+        global $conf;
+        if (empty($conf['useacl'])) {
+            return [];
+        }
+        $items = (new UserMenu())->getItems();
+        if ($this->getBool('hideLoginLink') && !$this->isLoggedIn()) {
+            $items = array_values(array_filter(
+                $items,
+                static fn(AbstractItem $item) => $item->getType() !== 'login'
+            ));
+        }
+        return $items;
+    }
+
+    /**
+     * Render a DokuWiki Menu item as a Bootstrap 6 .menu-item link.
+     */
+    public function renderMenuLink(AbstractItem $item, string $extraClass = 'menu-item'): string
+    {
+        $attrs = $item->getLinkAttributes($extraClass . ' dw-action-');
+        $attrs['class'] = trim(($attrs['class'] ?? '') . ' d-flex align-items-center gap-2');
+        $icon = Icons::forMenuItem($item);
+        return '<a ' . buildAttributes($attrs) . '>' . $icon . '<span>' . hsc($item->getLabel()) . '</span></a>';
+    }
+
+    /**
+     * Compute hierarchical "you are here" or trace breadcrumbs as structured pairs.
+     *
+     * @return array<int, array{href: string, label: string, current: bool}>
+     */
+    public function getBreadcrumbItems(): array
+    {
+        global $conf, $ID;
+
+        if (!$this->getBool('showBreadcrumbs', true)) {
+            return [];
+        }
+
+        $items = [];
+
+        if (!empty($conf['youarehere'])) {
+            $parts = explode(':', (string) $ID);
+            $start = (string) ($conf['start'] ?? 'start');
+
+            $items[] = [
+                'href'    => wl($start),
+                'label'   => p_get_first_heading($start) ?: $start,
+                'current' => ($ID === $start),
+            ];
+
+            $path = '';
+            $count = count($parts);
+            foreach ($parts as $idx => $part) {
+                if ($part === '' || ($idx === 0 && $part === $start && $count === 1)) {
+                    continue;
+                }
+                $path = $path === '' ? $part : $path . ':' . $part;
+                $isLast = ($idx === $count - 1);
+                $target = $isLast ? $path : $path . ':' . $start;
+
+                if ($isLast && $part === $start && $idx > 0) {
+                    $items[count($items) - 1]['current'] = true;
+                    break;
+                }
+
+                $label = p_get_first_heading($target) ?: $part;
+                $items[] = [
+                    'href'    => wl($target),
+                    'label'   => $label,
+                    'current' => $isLast,
+                ];
+            }
+            return $items;
+        }
+
+        if (!empty($conf['breadcrumbs'])) {
+            $crumbs = breadcrumbs();
+            $keys = array_keys($crumbs);
+            $lastKey = end($keys);
+            foreach ($crumbs as $id => $name) {
+                $items[] = [
+                    'href'    => wl($id),
+                    'label'   => (string) $name,
+                    'current' => ($id === $lastKey),
+                ];
+            }
+        }
+
+        return $items;
+    }
+
+    public function getPermalink(): string
+    {
+        global $ID, $INFO;
+        $rev = $INFO['rev'] ?? ($INFO['lastmod'] ?? null);
+        return wl($ID, $rev ? ['rev' => $rev] : [], true, '&');
+    }
+
+    public function getFeedUrl(): string
+    {
+        global $ID;
+        $ns = getNS($ID);
+        return DOKU_URL . 'feed.php' . ($ns ? '?ns=' . rawurlencode($ns) : '');
+    }
+
+    /**
+     * Return structured license metadata from DokuWiki's $license config without legacy bitmap buttons.
+     *
+     * @return array{name: string, url: string, intro: string}|null
+     */
+    public function getLicenseInfo(): ?array
+    {
+        global $conf, $license, $lang;
+
+        $key = (string) ($conf['license'] ?? '');
+        if ($key === '' || empty($license[$key]) || !is_array($license[$key])) {
+            return null;
+        }
+
+        $lic = $license[$key];
+        return [
+            'name'  => (string) ($lic['name'] ?? $key),
+            'url'   => (string) ($lic['url'] ?? ''),
+            'intro' => trim(strip_tags((string) ($lang['license'] ?? ''))),
+        ];
+    }
+
+    public function getBodyClasses(): string
+    {
+        $raw = implode(' ', [
+            tpl_classes(),
+            'dokuwiki',
+            'tpl_bootstrap6',
+            'dw-preset-' . $this->getStylePreset(),
+            'dw-surface-' . $this->getContentSurface(),
+            $this->getChoice('navbarPosition', ['sticky', 'fixed', 'static'], 'sticky') === 'fixed'
+                ? 'dw-navbar-fixed'
+                : '',
+        ]);
+
+        $tokens = preg_split('/\s+/', trim($raw)) ?: [];
+        return implode(' ', array_values(array_unique(array_filter($tokens))));
+    }
+
+    public function lang(string $key): string
+    {
+        return tpl_getLang($key) ?: $key;
+    }
+}

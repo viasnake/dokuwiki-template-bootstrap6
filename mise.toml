@@ -1,0 +1,19 @@
+[tools]
+node = "24"
+"http:php" = { version = "8.4.23", url = "https://dl.static-php.dev/static-php-cli/common/php-{{version}}-cli-linux-x86_64.tar.gz", bin = "php" }
+
+[tasks.build]
+description = "Build Bootstrap 6 CSS, ESM JS bundle, and SVG icon set"
+run = "npm run build"
+
+[tasks.lint-php]
+description = "Syntax-check all PHP files in the template"
+run = "find . -maxdepth 3 -name '*.php' -not -path './node_modules/*' -not -path './.dev-wiki/*' -print0 | xargs -0 -n1 php -l"
+
+[tasks.dev-server]
+description = "Start a local DokuWiki dev server with bootstrap6 template"
+run = "bash scripts/dev-server.sh"
+
+[tasks.test]
+description = "Run automated config, CSS cascade, and design-pattern matrix tests"
+run = "php scripts/test-template.php"

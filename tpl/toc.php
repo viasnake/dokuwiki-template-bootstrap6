@@ -1,0 +1,57 @@
+<?php
+/**
+ * Table of Contents partial: BS6 ScrollSpy desktop rail or compact native <details> card.
+ *
+ * Expects $tocItems (array), $tocMode ('aside' | 'inline'), and optional $tocInlineId.
+ *
+ * @license Apache-2.0
+ */
+
+if (!defined('DOKU_INC')) {
+    die();
+}
+
+global $ACT;
+
+$tpl = bs6_tpl();
+if (empty($tocItems)) {
+    return;
+}
+
+$tocHtml = $tpl->renderTocList($tocItems);
+$tocMode = $tocMode ?? 'aside';
+$tocInlineId = $tocInlineId ?? 'dw__toc_inline';
+$itemCount = count($tocItems);
+$openByDefault = ($tocInlineId === 'dw__toc_inline' && $ACT === 'show' && $itemCount <= 8);
+$bodyClass = 'dw-toc-inline-body' . ($itemCount >= 6 ? ' is-multicolumn' : '');
+?>
+<?php if ($tocMode === 'inline'): ?>
+<div class="dw-toc-inline print:d-none" id="<?php echo hsc($tocInlineId); ?>">
+    <details<?php echo $openByDefault ? ' open' : ''; ?>>
+        <summary class="dw-toc-summary">
+            <span class="d-inline-flex align-items-center gap-2">
+                <?php echo bs6_icon('list-ul'); ?>
+                <span><?php echo hsc($tpl->lang('toc_title')); ?></span>
+            </span>
+            <span class="dw-toc-chevron" aria-hidden="true"><?php echo bs6_icon('chevron-down'); ?></span>
+        </summary>
+        <div class="<?php echo hsc($bodyClass); ?>">
+            <nav class="dw-toc-nav" aria-label="<?php echo hsc($tpl->lang('toc_title')); ?>">
+                <?php echo $tocHtml; ?>
+            </nav>
+        </div>
+    </details>
+</div>
+<?php else: ?>
+<aside id="dw__toc" class="d-none lg:d-block print:d-none" aria-label="<?php echo hsc($tpl->lang('toc_title')); ?>">
+    <div class="dw-toc-sticky">
+        <div class="dw-toc-title d-flex align-items-center gap-2">
+            <?php echo bs6_icon('list-ul'); ?>
+            <span><?php echo hsc($tpl->lang('toc_title')); ?></span>
+        </div>
+        <nav class="dw-toc-nav">
+            <?php echo $tocHtml; ?>
+        </nav>
+    </div>
+</aside>
+<?php endif; ?>

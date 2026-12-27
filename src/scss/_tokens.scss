@@ -1,0 +1,299 @@
+// ============================================================================
+// Orthogonal Design System Tokens for Bootstrap 6 DokuWiki Template
+// ============================================================================
+// Declared UNLAYERED so tokens cleanly override Bootstrap 6's unlayered :root,:host.
+// Every setting axis is strictly orthogonal:
+//   1. Base defaults
+//   2. Style Preset (canvas, borders, default navbar surface, editorial headings)
+//   3. Accent Color (derives all --bs-primary-* tokens via OKLCH + light-dark())
+//   4. Content Surface (clean / card / bordered backdrop adaptation)
+//   5. Navbar Style (surface / dark / accent / transparent — always sets bg, fg, border!)
+//   6. Border Radius, Font Family, Font Size, Reading Width
+
+:root,
+:host {
+  // Typography stacks
+  --dw-font-sans: "Inter", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --dw-font-serif: "Newsreader", "Source Serif 4", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --dw-font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  --bs-body-font-family: var(--dw-font-sans);
+  --dw-heading-font-family: inherit;
+  --dw-prose-size: 0.96875rem;
+  --dw-reading-width: 76ch;
+  --dw-navbar-height: 3.5rem;
+  --dw-navbar-actual-height: var(--dw-navbar-height);
+  --dw-navbar-offset: calc(var(--dw-navbar-actual-height) + 1rem);
+
+  // Neutral surfaces (modern pure white / rich deep slate dark)
+  --bs-bg-body: light-dark(#ffffff, #0b0d12);
+  --bs-bg-1: light-dark(#f8f9fb, #11141c);
+  --bs-bg-2: light-dark(#f1f3f7, #181c27);
+  --bs-bg-3: light-dark(#e6e9f0, #232838);
+  --bs-border-subtle: light-dark(oklch(91.5% 0.005 260), oklch(24.5% 0.012 260));
+  --bs-border-body: light-dark(oklch(86% 0.008 260), oklch(31% 0.015 260));
+
+  --dw-page-bg: var(--bs-bg-body);
+  --dw-card-bg: light-dark(#ffffff, #11141c);
+  --dw-sidebar-bg: light-dark(#fafbfc, #0e1118);
+
+  // Default navbar surface tokens (used when navbarStyle="surface")
+  --dw-navbar-surface-bg: light-dark(#ffffff, #0b0d12);
+  --dw-navbar-surface-fg: var(--bs-fg-body);
+  --dw-navbar-surface-border: var(--bs-border-subtle);
+
+  // Active navbar tokens (resolved by data-bs6-navbar below)
+  --dw-navbar-bg: var(--dw-navbar-surface-bg);
+  --dw-navbar-fg: var(--dw-navbar-surface-fg);
+  --dw-navbar-border: var(--dw-navbar-surface-border);
+
+  // Elevation tokens
+  --dw-card-shadow: 0 1px 3px color-mix(in oklch, #000 4%, transparent), 0 4px 16px color-mix(in oklch, #000 3%, transparent);
+
+  // Default accent seed (indigo)
+  --dw-accent: oklch(56% 0.185 266);
+}
+
+// ---------------------------------------------------------------------------
+// 1. Style Presets (surface tone, architectural framing, typography character)
+//    Never silently clobbers accentColor or non-surface navbarStyle!
+// ---------------------------------------------------------------------------
+
+// Minimal: crisp neutral monochrome surfaces, hairline borders, subtle shadow
+:root[data-bs6-preset="minimal"],
+:host[data-bs6-preset="minimal"] {
+  --bs-bg-body: light-dark(#ffffff, #090a0d);
+  --bs-bg-1: light-dark(#fafafa, #101217);
+  --bs-bg-2: light-dark(#f3f4f6, #171a21);
+  --bs-bg-3: light-dark(#e5e7eb, #222630);
+  --bs-border-subtle: light-dark(oklch(90% 0 0), oklch(24% 0 0));
+  --bs-border-body: light-dark(oklch(83% 0 0), oklch(31% 0 0));
+  --dw-card-bg: light-dark(#ffffff, #101217);
+  --dw-sidebar-bg: light-dark(#ffffff, #090a0d);
+  --dw-navbar-surface-bg: light-dark(#ffffff, #090a0d);
+  --dw-card-shadow: none;
+}
+
+// Editorial: warm stone paper canvas & refined serif display headings
+:root[data-bs6-preset="editorial"],
+:host[data-bs6-preset="editorial"] {
+  --bs-bg-body: light-dark(#fcfbf8, #121110);
+  --bs-bg-1: light-dark(#f6f4ee, #191815);
+  --bs-bg-2: light-dark(#edeae0, #23211d);
+  --bs-bg-3: light-dark(#e2ded2, #2d2a25);
+  --bs-border-subtle: light-dark(oklch(90% 0.01 80), oklch(26% 0.01 70));
+  --bs-border-body: light-dark(oklch(84% 0.012 80), oklch(33% 0.012 70));
+  --dw-card-bg: light-dark(#ffffff, #191815);
+  --dw-sidebar-bg: light-dark(#f8f6f0, #161513);
+  --dw-navbar-surface-bg: light-dark(#fcfbf8, #121110);
+  --dw-heading-font-family: var(--dw-font-serif);
+}
+
+// Flatly: architectural deep slate-navy surface navbar + crisp neutral canvas
+:root[data-bs6-preset="flatly"],
+:host[data-bs6-preset="flatly"] {
+  --dw-navbar-surface-bg: light-dark(oklch(30% 0.04 250), oklch(20% 0.03 250));
+  --dw-navbar-surface-fg: oklch(97% 0.004 250);
+  --dw-navbar-surface-border: light-dark(oklch(24% 0.035 250), oklch(28% 0.03 250));
+}
+
+// Classic: gently tinted canvas backdrop & defined card elevation
+:root[data-bs6-preset="classic"],
+:host[data-bs6-preset="classic"] {
+  --dw-page-bg: light-dark(#f3f5f8, #090b0f);
+  --dw-sidebar-bg: light-dark(#eef1f6, #0d1017);
+  --dw-card-shadow: 0 1px 2px color-mix(in oklch, #000 5%, transparent), 0 6px 20px color-mix(in oklch, #000 4%, transparent);
+}
+
+// ---------------------------------------------------------------------------
+// 2. Accent Color Palettes (8 curated OKLCH seeds)
+// ---------------------------------------------------------------------------
+:root[data-bs6-accent="indigo"],
+:host[data-bs6-accent="indigo"] {
+  --dw-accent: oklch(56% 0.185 266);
+}
+
+:root[data-bs6-accent="blue"],
+:host[data-bs6-accent="blue"] {
+  --dw-accent: oklch(56% 0.19 252);
+}
+
+:root[data-bs6-accent="teal"],
+:host[data-bs6-accent="teal"] {
+  --dw-accent: oklch(54% 0.12 182);
+}
+
+:root[data-bs6-accent="emerald"],
+:host[data-bs6-accent="emerald"] {
+  --dw-accent: oklch(53% 0.15 156);
+}
+
+:root[data-bs6-accent="violet"],
+:host[data-bs6-accent="violet"] {
+  --dw-accent: oklch(55% 0.21 292);
+}
+
+:root[data-bs6-accent="amber"],
+:host[data-bs6-accent="amber"] {
+  --dw-accent: oklch(55% 0.16 62);
+}
+
+:root[data-bs6-accent="rose"],
+:host[data-bs6-accent="rose"] {
+  --dw-accent: oklch(56% 0.205 14);
+}
+
+:root[data-bs6-accent="slate"],
+:host[data-bs6-accent="slate"] {
+  --dw-accent: oklch(44% 0.025 258);
+}
+
+// Dynamic OKLCH derivation from --dw-accent (works for presets & customAccentColor!)
+:root[data-bs6-accent],
+:host[data-bs6-accent] {
+  --bs-primary-base: var(--dw-accent);
+  --bs-primary-bg: light-dark(
+    oklch(from var(--dw-accent) clamp(0.40, l, 0.55) c h),
+    oklch(from var(--dw-accent) clamp(0.54, l, 0.66) c h)
+  );
+  --bs-primary-fg: light-dark(
+    oklch(from var(--dw-accent) clamp(0.35, calc(l - 0.10), 0.48) c h),
+    oklch(from var(--dw-accent) clamp(0.75, calc(l + 0.18), 0.85) calc(c * 0.92) h)
+  );
+  --bs-primary-fg-emphasis: light-dark(
+    oklch(from var(--dw-accent) 0.28 c h),
+    oklch(from var(--dw-accent) 0.89 calc(c * 0.8) h)
+  );
+  --bs-primary-bg-subtle: light-dark(
+    color-mix(in oklch, var(--dw-accent) 10%, #ffffff),
+    color-mix(in oklch, var(--dw-accent) 22%, #0b0d12)
+  );
+  --bs-primary-bg-muted: light-dark(
+    color-mix(in oklch, var(--dw-accent) 18%, #ffffff),
+    color-mix(in oklch, var(--dw-accent) 32%, #0b0d12)
+  );
+  --bs-primary-border: light-dark(
+    color-mix(in oklch, var(--dw-accent) 36%, #ffffff),
+    color-mix(in oklch, var(--dw-accent) 48%, #0b0d12)
+  );
+  --bs-primary-focus-ring: color-mix(in oklch, var(--dw-accent) 42%, transparent);
+  --bs-primary-contrast: #ffffff;
+  --bs-link-color: var(--bs-primary-fg);
+  --bs-link-hover-color: var(--bs-primary-fg-emphasis);
+}
+
+// ---------------------------------------------------------------------------
+// 3. Content Surface Canvas Adaptation
+// ---------------------------------------------------------------------------
+:root[data-bs6-surface="card"],
+:host[data-bs6-surface="card"] {
+  --dw-page-bg: light-dark(#f3f5f8, #080a0f);
+}
+
+:root[data-bs6-preset="editorial"][data-bs6-surface="card"],
+:host[data-bs6-preset="editorial"][data-bs6-surface="card"] {
+  --dw-page-bg: light-dark(#f3f0e8, #0e0d0c);
+}
+
+// ---------------------------------------------------------------------------
+// 4. Navbar Style (strictly explicit for all 4 values — never leaks preset fg!)
+// ---------------------------------------------------------------------------
+:root[data-bs6-navbar="surface"],
+:host[data-bs6-navbar="surface"] {
+  --dw-navbar-bg: var(--dw-navbar-surface-bg);
+  --dw-navbar-fg: var(--dw-navbar-surface-fg);
+  --dw-navbar-border: var(--dw-navbar-surface-border);
+}
+
+:root[data-bs6-navbar="dark"],
+:host[data-bs6-navbar="dark"] {
+  --dw-navbar-bg: oklch(20% 0.02 255);
+  --dw-navbar-fg: oklch(97% 0.005 255);
+  --dw-navbar-border: oklch(29% 0.02 255);
+}
+
+:root[data-bs6-navbar="accent"],
+:host[data-bs6-navbar="accent"] {
+  --dw-navbar-bg: light-dark(
+    oklch(from var(--dw-accent) clamp(0.36, l, 0.48) c h),
+    oklch(from var(--dw-accent) 0.25 calc(c * 0.85) h)
+  );
+  --dw-navbar-fg: #ffffff;
+  --dw-navbar-border: color-mix(in oklch, var(--dw-navbar-bg) 78%, #000);
+}
+
+:root[data-bs6-navbar="transparent"],
+:host[data-bs6-navbar="transparent"] {
+  --dw-navbar-bg: transparent;
+  --dw-navbar-fg: var(--bs-fg-body);
+  --dw-navbar-border: transparent;
+}
+
+// ---------------------------------------------------------------------------
+// 5. Border Radius Scales
+// ---------------------------------------------------------------------------
+:root[data-bs6-radius="sharp"],
+:host[data-bs6-radius="sharp"] {
+  --bs-radius-3: 0.125rem;
+  --bs-radius-4: 0.1875rem;
+  --bs-radius-5: 0.25rem;
+  --bs-radius-6: 0.25rem;
+  --bs-radius-7: 0.375rem;
+}
+
+:root[data-bs6-radius="rounded"],
+:host[data-bs6-radius="rounded"] {
+  --bs-radius-3: 0.375rem;
+  --bs-radius-4: 0.5rem;
+  --bs-radius-5: 0.75rem;
+  --bs-radius-6: 1rem;
+  --bs-radius-7: 1.25rem;
+}
+
+:root[data-bs6-radius="pill"],
+:host[data-bs6-radius="pill"] {
+  --bs-radius-3: 0.5rem;
+  --bs-radius-4: 0.75rem;
+  --bs-radius-5: 1rem;
+  --bs-radius-6: 1.25rem;
+  --bs-radius-7: 1.5rem;
+}
+
+// ---------------------------------------------------------------------------
+// 6. Typography Family, Font Size & Reading Width
+// ---------------------------------------------------------------------------
+:root[data-bs6-font="system"],
+:host[data-bs6-font="system"] {
+  --bs-body-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-bs6-font="serif"],
+:host[data-bs6-font="serif"] {
+  --dw-heading-font-family: var(--dw-font-serif);
+}
+
+:root[data-bs6-font="mono"],
+:host[data-bs6-font="mono"] {
+  --bs-body-font-family: var(--dw-font-mono);
+  --dw-heading-font-family: var(--dw-font-mono);
+}
+
+:root[data-bs6-size="compact"],
+:host[data-bs6-size="compact"] {
+  --dw-prose-size: 0.90625rem;
+}
+
+:root[data-bs6-size="comfortable"],
+:host[data-bs6-size="comfortable"] {
+  --dw-prose-size: 1.0625rem;
+}
+
+:root[data-bs6-reading="wide"],
+:host[data-bs6-reading="wide"] {
+  --dw-reading-width: 96ch;
+}
+
+:root[data-bs6-reading="full"],
+:host[data-bs6-reading="full"] {
+  --dw-reading-width: 100%;
+}

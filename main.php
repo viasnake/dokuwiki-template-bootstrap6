@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * DokuWiki Bootstrap 6 Template - Modern Editorial Documentation Layout
+ *
+ * @license Apache-2.0
+ * @link    https://github.com/viasnake/dokuwiki-template-bootstrap6
+ */
+
+if (!defined('DOKU_INC')) {
+    die();
+}
+
+require_once __DIR__ . '/tpl_functions.php';
+
+global $conf, $lang, $ID, $ACT;
+
+$tpl = bs6_tpl();
+$hasLeft = $tpl->hasLeftSidebar();
+$hasRight = $tpl->hasRightSidebar();
+$tocLayout = $tpl->getChoice('tocLayout', ['aside', 'inline', 'none'], 'aside');
+$surfaceClass = 'dw-surface-' . $tpl->getContentSurface();
+$isWideWorkspace = in_array((string) $ACT, ['admin', 'edit', 'preview', 'draft', 'recover', 'conflict', 'locked', 'diff', 'revisions', 'recent', 'media', 'search'], true);
+if ($isWideWorkspace) {
+    $surfaceClass .= ' dw-workspace-wide';
+}
+
+// Buffer page content so TOC metadata is always populated before rendering layout columns
+ob_start();
+tpl_content(false);
+$pageContent = (string) ob_get_clean();
+
+$tocItems = $tpl->getTocItems();
+$hasAsideToc = ($tocLayout === 'aside' && !$hasRight && !empty($tocItems));
+$hasInlineToc = (($tocLayout === 'inline' || ($tocLayout === 'aside' && $hasRight)) && !empty($tocItems));
+$hasRightCol = $hasRight || $hasAsideToc;
+
+$gridClasses = ['dw-layout-grid'];
+if ($hasLeft) {
+    $gridClasses[] = 'has-left';
+}
+if ($hasRightCol) {
+    $gridClasses[] = 'has-right-col';
+}
+?><!DOCTYPE html>
+<html <?php echo $tpl->getHtmlAttributes(); ?>>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title><?php tpl_pagetitle(); ?> [<?php echo hsc(strip_tags($conf['title'])); ?>]</title>
+    <script>(function(H){H.className=H.className.replace(/\bno-js\b/,'js')})(document.documentElement)</script>
+    <?php require __DIR__ . '/tpl/head-theme-init.php'; ?>
+    <?php echo tpl_favicon(['favicon', 'mobile']); ?>
+    <?php tpl_includeFile('meta.html'); ?>
+    <?php tpl_metaheaders(); ?>
+</head>
+<body class="<?php echo hsc($tpl->getBodyClasses()); ?>" data-page-id="<?php echo hsc($ID); ?>">
+<div id="dokuwiki__top"></div>
+<div id="dokuwiki__site">
+    <a href="#dokuwiki__content" class="dw-skip-link btn-solid theme-primary btn-sm">
+        <?php echo hsc($lang['skip_to_content']); ?>
+    </a>
+
+    <?php require __DIR__ . '/tpl/navbar.php'; ?>
+    <?php require __DIR__ . '/tpl/search-dialog.php'; ?>
+
+    <?php tpl_includeFile('header.html'); ?>
+
+    <main id="dw__main" class="<?php echo hsc($tpl->getContainerClass()); ?>">
+        <div class="<?php echo hsc(implode(' ', $gridClasses)); ?>">
+            <?php
+                $sidebarSide = 'left';
+                require __DIR__ . '/tpl/sidebar.php';
+            ?>
+
+            <article id="dokuwiki__content">
+                <div class="dw-article-frame <?php echo hsc($surfaceClass); ?>">
+                    <div id="dw__msgarea"><?php html_msgarea(); ?></div>
+
+                    <div class="dw-article-topbar">
+                        <?php require __DIR__ . '/tpl/breadcrumbs.php'; ?>
+                        <?php require __DIR__ . '/tpl/page-tools.php'; ?>
+                    </div>
+
+                    <?php tpl_includeFile('pageheader.html'); ?>
+
+                    <?php if ($hasInlineToc): ?>
+                        <?php
+                            $tocMode = 'inline';
+                            $tocInlineId = 'dw__toc_inline';
+                            require __DIR__ . '/tpl/toc.php';
+                        ?>
+                    <?php elseif ($hasAsideToc): ?>
+                        <div class="lg:d-none">
+                            <?php
+                                $tocMode = 'inline';
+                                $tocInlineId = 'dw__toc_mobile';
+                                require __DIR__ . '/tpl/toc.php';
+                            ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php tpl_flush(); ?>
+
+                    <!-- wikipage start -->
+                    <div class="page dw-content" data-dw-anchors="<?php echo $tpl->getBool('showHeadingAnchors', true) ? '1' : '0'; ?>">
+                        <?php echo $pageContent; ?>
+                    </div>
+                    <!-- wikipage stop -->
+
+                    <?php tpl_flush(); ?>
+                    <?php tpl_includeFile('pagefooter.html'); ?>
+
+                    <?php if ($ACT === 'show' && ($tpl->getBool('showPageInfo', true) || $tpl->getBool('showPageId', false))): ?>
+                        <div class="dw-article-meta">
+                            <?php if ($tpl->getBool('showPageInfo', true)): ?>
+                                <div class="docInfo"><?php tpl_pageinfo(); ?></div>
+                            <?php endif; ?>
+
+                            <?php if ($tpl->getBool('showPageId', false)): ?>
+                                <span class="badge badge-subtle theme-secondary font-monospace ms-auto" title="Page ID">
+                                    <?php echo hsc($ID); ?>
+                                </span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </article>
+
+            <?php if ($hasRight): ?>
+                <?php
+                    $sidebarSide = 'right';
+                    require __DIR__ . '/tpl/sidebar.php';
+                ?>
+            <?php elseif ($hasAsideToc): ?>
+                <?php
+                    $tocMode = 'aside';
+                    require __DIR__ . '/tpl/toc.php';
+                ?>
+            <?php endif; ?>
+        </div>
+    </main>
+
+    <?php require __DIR__ . '/tpl/footer.php'; ?>
+</div>
+<div class="dw-webbug" aria-hidden="true"><?php tpl_indexerWebBug(); ?></div>
+</body>
+</html>

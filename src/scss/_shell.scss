@@ -1,0 +1,1280 @@
+// ============================================================================
+// Modern Documentation Shell: Header, Drawer, Command Search, Grid, Sidebars,
+// TOC (Aside & Inline), Page Tools, Footer & Clean Smooth-Scroll Back-to-Top
+// ============================================================================
+
+@layer custom {
+  html.dw-theme-switching *,
+  html.dw-theme-switching *::before,
+  html.dw-theme-switching *::after {
+    transition: none !important;
+  }
+
+  body.tpl_bootstrap6 {
+    background-color: var(--dw-page-bg);
+    color: var(--bs-fg-body);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  #dokuwiki__site {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    flex: 1 0 auto;
+    overflow-x: clip;
+  }
+
+  // Container width helpers
+  .dw-container-standard {
+    width: 100%;
+    max-width: 82.5rem; // 1320px
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  .dw-container-wide {
+    width: 100%;
+    max-width: 96rem; // 1536px
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  .dw-container-fluid {
+    width: 100%;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 1024px) {
+    .dw-container-standard,
+    .dw-container-wide,
+    .dw-container-fluid {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Header / Navbar
+  // -------------------------------------------------------------------------
+  #dw__navbar {
+    --bs-navbar-bg: var(--dw-navbar-bg);
+    --bs-navbar-min-height: var(--dw-navbar-height);
+    --bs-navbar-padding-y: 0.375rem;
+    --bs-nav-link-color: color-mix(in oklch, var(--dw-navbar-fg) 88%, transparent);
+    --bs-nav-link-hover-color: var(--dw-navbar-fg);
+    background-color: var(--dw-navbar-bg);
+    color: var(--dw-navbar-fg);
+    border-bottom: 1px solid var(--dw-navbar-border);
+    z-index: 1030;
+
+    &.sticky-top {
+      position: sticky;
+      top: 0;
+    }
+
+    &.fixed-top {
+      position: fixed;
+      top: 0;
+      inset-inline: 0;
+    }
+
+    &.navbar-translucent {
+      background-color: transparent;
+
+      &::before {
+        background-color: color-mix(in oklch, var(--dw-navbar-bg) 86%, transparent);
+        backdrop-filter: blur(12px) saturate(170%);
+      }
+    }
+
+    .navbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-weight: 700;
+      font-size: 0.975rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--dw-navbar-fg);
+      padding-block: 0.125rem;
+      flex-shrink: 0;
+    }
+
+    .dw-brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.875rem;
+      height: 1.875rem;
+      border-radius: var(--bs-radius-4);
+      background-color: var(--bs-primary-bg);
+      color: var(--bs-primary-contrast);
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 color-mix(in oklch, #fff 22%, transparent);
+    }
+
+    // When navbar itself is accent-colored, give the brand mark a crisp frosted badge so it stands out
+    &[data-dw-navbar-style="accent"] .dw-brand-mark {
+      background-color: color-mix(in oklch, #fff 20%, transparent);
+      color: #ffffff;
+    }
+
+    #dw__logo {
+      height: 1.875rem;
+      width: auto;
+      max-width: 7.5rem;
+      object-fit: contain;
+    }
+
+    .dw-tagline {
+      font-size: 0.6875rem;
+      opacity: 0.72;
+      font-weight: 400;
+      letter-spacing: 0;
+      line-height: 1.15;
+    }
+
+    // Mobile drawer uses theme body surface (<1024px) — isolate fg color so dark/accent navbar never washes out drawer controls
+    @media (max-width: 1023.98px) {
+      dialog#dw__navbar_drawer {
+        --dw-navbar-fg: var(--bs-fg-body);
+        color: var(--bs-fg-body);
+      }
+    }
+
+    // Optional wiki-driven top navigation links (from `navbar` page)
+    .dw-navbar-links {
+      ul {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      li > .li,
+      li .curid {
+        display: contents;
+      }
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.375rem 0.625rem;
+        border-radius: var(--bs-radius-4);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: color-mix(in oklch, var(--dw-navbar-fg) 80%, transparent);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color 0.15s ease, background-color 0.15s ease;
+
+        &:hover {
+          color: var(--dw-navbar-fg);
+          background-color: color-mix(in oklch, var(--dw-navbar-fg) 9%, transparent);
+        }
+      }
+
+      .curid > a {
+        color: var(--dw-navbar-fg);
+        font-weight: 600;
+      }
+    }
+
+    .drawer-body {
+      width: 100%;
+    }
+
+    .dw-navbar-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+      width: 100%;
+    }
+
+    .dw-navbar-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      width: 100%;
+    }
+
+    // Modern Ctrl+K Command Search Trigger button
+    .dw-search-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.375rem 0.625rem;
+      border-radius: var(--bs-radius-5);
+      border: 1px solid color-mix(in oklch, var(--dw-navbar-fg) 18%, transparent);
+      background-color: color-mix(in oklch, var(--dw-navbar-fg) 6%, transparent);
+      color: color-mix(in oklch, var(--dw-navbar-fg) 72%, transparent);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+
+      &:hover,
+      &:focus-visible {
+        border-color: color-mix(in oklch, var(--dw-navbar-fg) 32%, transparent);
+        background-color: color-mix(in oklch, var(--dw-navbar-fg) 11%, transparent);
+        color: var(--dw-navbar-fg);
+      }
+
+      .dw-kbd {
+        font-family: var(--dw-font-mono);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        padding: 0.1rem 0.375rem;
+        border-radius: var(--bs-radius-3);
+        border: 1px solid color-mix(in oklch, var(--dw-navbar-fg) 20%, transparent);
+        background-color: color-mix(in oklch, var(--dw-navbar-fg) 7%, transparent);
+        color: color-mix(in oklch, var(--dw-navbar-fg) 78%, transparent);
+        line-height: 1.2;
+      }
+    }
+
+    // Inline classic search option
+    .dw-navbar-search {
+      position: relative;
+      width: 100%;
+
+      .dw-search-box {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--bs-radius-5);
+        border: 1px solid color-mix(in oklch, var(--dw-navbar-fg) 20%, transparent);
+        background-color: color-mix(in oklch, var(--dw-navbar-fg) 7%, transparent);
+        color: var(--dw-navbar-fg);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+        &:focus-within {
+          border-color: var(--bs-primary-base);
+          box-shadow: 0 0 0 3px var(--bs-primary-focus-ring);
+        }
+
+        input {
+          border: 0;
+          background: transparent;
+          color: inherit;
+          font-size: 0.8125rem;
+          padding: 0.125rem 0;
+          min-width: 0;
+          flex: 1 1 auto;
+          outline: none;
+
+          &::placeholder {
+            color: color-mix(in oklch, var(--dw-navbar-fg) 62%, transparent);
+          }
+        }
+
+        .dw-search-submit {
+          border: 0;
+          background: transparent;
+          color: color-mix(in oklch, var(--dw-navbar-fg) 74%, transparent);
+          padding: 0.125rem;
+          display: inline-flex;
+          align-items: center;
+          cursor: pointer;
+
+          &:hover {
+            color: var(--dw-navbar-fg);
+          }
+        }
+      }
+    }
+
+    .nav-link,
+    .navbar-toggler,
+    .dw-nav-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      color: color-mix(in oklch, var(--dw-navbar-fg) 82%, transparent);
+      border: 0;
+      background: transparent;
+      border-radius: var(--bs-radius-4);
+      font-size: 0.84375rem;
+      font-weight: 500;
+      padding: 0.375rem 0.55rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+
+      &:hover,
+      &:focus-visible,
+      &[aria-expanded="true"] {
+        color: var(--dw-navbar-fg);
+        background-color: color-mix(in oklch, var(--dw-navbar-fg) 10%, transparent);
+      }
+    }
+
+    .dw-nav-ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border-radius: var(--bs-radius-4);
+      border: 1px solid color-mix(in oklch, var(--dw-navbar-fg) 22%, transparent);
+      color: var(--dw-navbar-fg);
+      background-color: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+
+      &:hover {
+        background-color: color-mix(in oklch, var(--dw-navbar-fg) 9%, transparent);
+        border-color: color-mix(in oklch, var(--dw-navbar-fg) 38%, transparent);
+      }
+    }
+
+    .dw-nav-primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: var(--bs-radius-4);
+      border: 1px solid transparent;
+      background-color: var(--bs-primary-bg);
+      color: var(--bs-primary-contrast);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: filter 0.15s ease;
+
+      &:hover {
+        filter: brightness(1.07);
+      }
+    }
+
+    // On accent-colored navbar, invert primary button to crisp white pill for unmistakable contrast
+    &[data-dw-navbar-style="accent"] .dw-nav-primary-btn {
+      background-color: #ffffff;
+      color: oklch(from var(--dw-accent) 0.34 c h);
+
+      &:hover {
+        filter: brightness(0.95);
+      }
+    }
+
+    .dw-nav-divider {
+      display: none;
+    }
+
+    .menu {
+      min-width: 12rem;
+      padding: 0.375rem;
+      border-radius: var(--bs-radius-5);
+      box-shadow: var(--bs-box-shadow-lg);
+    }
+
+    .menu-item {
+      border-radius: var(--bs-radius-3);
+      font-size: 0.84375rem;
+      padding: 0.425rem 0.65rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    #dw__navbar {
+      .dw-navbar-shell {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-inline-start: 1rem;
+      }
+
+      .dw-navbar-links ul {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.125rem;
+      }
+
+      .dw-navbar-controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.375rem;
+        margin-inline-start: auto;
+        width: auto;
+      }
+
+      .dw-search-trigger {
+        width: 13.5rem;
+      }
+
+      .dw-navbar-search {
+        width: 14.5rem;
+      }
+
+      .dw-nav-divider {
+        display: block;
+        width: 1px;
+        height: 1.2rem;
+        background-color: color-mix(in oklch, var(--dw-navbar-fg) 18%, transparent);
+        margin-inline: 0.25rem;
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Native Bootstrap 6 <dialog> Command Search Palette
+  // -------------------------------------------------------------------------
+  dialog#dw__search_dialog {
+    width: min(36rem, calc(100vw - 2rem));
+    margin-block-start: min(12vh, 5.5rem);
+    margin-block-end: auto;
+    padding: 0;
+    border: 1px solid var(--bs-border-body);
+    border-radius: var(--bs-radius-6);
+    background-color: var(--dw-card-bg);
+    color: var(--bs-fg-body);
+    box-shadow: var(--bs-box-shadow-xl);
+    overflow: hidden;
+
+    .dw-cmd-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1rem;
+      border-bottom: 1px solid var(--bs-border-subtle);
+
+      .dw-cmd-input {
+        flex: 1 1 auto;
+        border: 0;
+        background: transparent;
+        color: var(--bs-fg-body);
+        font-size: 1rem;
+        outline: none;
+        min-width: 0;
+
+        &::placeholder {
+          color: var(--bs-fg-3);
+        }
+      }
+    }
+
+    .dw-cmd-results {
+      max-height: 22rem;
+      overflow-y: auto;
+      padding: 0.5rem;
+
+      .dw-cmd-empty {
+        padding: 1.5rem 1rem;
+        text-align: center;
+        font-size: var(--bs-font-size-sm);
+        color: var(--bs-fg-3);
+      }
+
+      strong {
+        display: block;
+        padding: 0.375rem 0.625rem 0.25rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--bs-fg-3);
+      }
+
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      li a {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 0.75rem;
+        border-radius: var(--bs-radius-4);
+        color: var(--bs-fg-body);
+        font-size: 0.875rem;
+        text-decoration: none;
+        transition: background-color 0.12s ease, color 0.12s ease;
+
+        &:hover,
+        &:focus-visible {
+          background-color: var(--bs-primary-bg-subtle);
+          color: var(--bs-primary-fg);
+          outline: none;
+        }
+      }
+    }
+
+    .dw-cmd-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.625rem 1rem;
+      border-top: 1px solid var(--bs-border-subtle);
+      background-color: var(--bs-bg-1);
+      font-size: var(--bs-font-size-xs);
+      color: var(--bs-fg-3);
+    }
+  }
+
+  // Anchor offset below sticky/fixed header (never offset the page-top anchor itself)
+  :target:not(#dokuwiki__top) {
+    scroll-margin-top: var(--dw-navbar-offset);
+  }
+
+  // -------------------------------------------------------------------------
+  // Main 3-Column Docs Shell
+  // -------------------------------------------------------------------------
+  #dw__main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.dw-navbar-fixed #dw__main {
+    padding-top: var(--dw-navbar-actual-height);
+  }
+
+  .dw-layout-grid {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .dw-layout-grid {
+      &.has-left.has-right-col {
+        grid-template-columns: 16rem minmax(0, 1fr) 14.5rem;
+      }
+
+      &.has-left:not(.has-right-col) {
+        grid-template-columns: 16rem minmax(0, 1fr);
+      }
+
+      &.has-right-col:not(.has-left) {
+        grid-template-columns: minmax(0, 1fr) 15rem;
+      }
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .dw-layout-grid {
+      &.has-left.has-right-col {
+        grid-template-columns: 16.5rem minmax(0, 1fr) 15.5rem;
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Sidebar (rail / minimal / card)
+  // -------------------------------------------------------------------------
+  .dw-sidebar {
+    min-width: 0;
+
+    .dw-sidebar-inner {
+      font-size: 0.84375rem;
+      padding-block: 1.5rem;
+    }
+
+    &.dw-sidebar-rail .dw-sidebar-inner {
+      background-color: var(--dw-sidebar-bg);
+    }
+
+    &.dw-sidebar-card .dw-sidebar-inner {
+      padding-block: 1.5rem;
+    }
+
+    &.dw-sidebar-card .dw-sidebar-body {
+      padding: 1rem;
+      border-radius: var(--bs-radius-6);
+      border: 1px solid var(--bs-border-subtle);
+      background-color: var(--dw-card-bg);
+      box-shadow: var(--dw-card-shadow);
+    }
+
+    .dw-sidebar-body {
+      ul {
+        list-style: none;
+        padding-inline-start: 0;
+        margin-bottom: 0.5rem;
+
+        ul {
+          padding-inline-start: 0.75rem;
+          margin-top: 0.125rem;
+          margin-bottom: 0.25rem;
+          margin-inline-start: 0.625rem;
+          border-inline-start: 1px solid var(--bs-border-subtle);
+        }
+      }
+
+      li {
+        margin-bottom: 0.125rem;
+      }
+
+      li > .li,
+      li .curid {
+        display: block;
+        width: 100%;
+      }
+
+      li a {
+        display: block;
+        width: 100%;
+        padding: 0.4rem 0.75rem;
+        border-radius: var(--bs-radius-4);
+        color: var(--bs-fg-1);
+        text-decoration: none;
+        line-height: 1.4;
+        transition: background-color 0.14s ease, color 0.14s ease;
+
+        &:hover {
+          background-color: var(--bs-bg-2);
+          color: var(--bs-fg-body);
+        }
+      }
+
+      li.active > a,
+      li.active > .li > a,
+      a[data-wiki-curid="true"],
+      .curid > a {
+        background-color: var(--bs-primary-bg-subtle);
+        color: var(--bs-primary-fg);
+        font-weight: 600;
+      }
+
+      h1, h2, h3, h4, h5, h6, p {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--bs-fg-3);
+        margin-top: 1.25rem;
+        margin-bottom: 0.375rem;
+        padding-inline: 0.75rem;
+      }
+
+      > :first-child {
+        margin-top: 0;
+      }
+
+      hr {
+        margin-block: 0.875rem;
+        margin-inline: 0.75rem;
+        border-color: var(--bs-border-subtle);
+        opacity: 0.7;
+      }
+    }
+  }
+
+  @media (min-width: 1024px) {
+    #dokuwiki__aside.dw-sidebar-rail {
+      position: relative;
+      background-color: var(--dw-sidebar-bg);
+      border-inline-end: 1px solid var(--bs-border-subtle);
+
+      // Extend tinted rail background seamlessly to the viewport's inline-start edge on wide screens
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 100%;
+        width: 100vw;
+        background-color: var(--dw-sidebar-bg);
+        pointer-events: none;
+      }
+
+      .dw-sidebar-inner {
+        padding-inline: 0 1.125rem;
+      }
+    }
+
+    #dokuwiki__aside.dw-sidebar-minimal .dw-sidebar-inner {
+      padding-inline-end: 1.25rem;
+      border-inline-end: 1px solid var(--bs-border-subtle);
+    }
+
+    #dokuwiki__aside.dw-sidebar-card .dw-sidebar-inner {
+      padding-inline-end: 0.25rem;
+    }
+
+    #dokuwiki__rightaside.dw-sidebar-rail {
+      position: relative;
+      background-color: var(--dw-sidebar-bg);
+      border-inline-start: 1px solid var(--bs-border-subtle);
+
+      // Extend tinted rail background seamlessly to the viewport's inline-end edge on wide screens
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 100%;
+        width: 100vw;
+        background-color: var(--dw-sidebar-bg);
+        pointer-events: none;
+      }
+
+      .dw-sidebar-inner {
+        padding-inline: 1.125rem 0;
+      }
+    }
+
+    #dokuwiki__rightaside.dw-sidebar-minimal .dw-sidebar-inner {
+      padding-inline-start: 1.25rem;
+      border-inline-start: 1px solid var(--bs-border-subtle);
+    }
+
+    #dokuwiki__rightaside.dw-sidebar-card .dw-sidebar-inner {
+      padding-inline-start: 0.25rem;
+    }
+
+    .dw-sidebar-sticky,
+    .dw-toc-sticky {
+      position: sticky;
+      top: var(--dw-navbar-actual-height);
+      max-height: calc(100dvh - var(--dw-navbar-actual-height));
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Main Article Column & Surfaces (clean / card / bordered)
+  // -------------------------------------------------------------------------
+  #dokuwiki__content {
+    min-width: 0;
+    padding-block: 1.5rem 2.5rem;
+    padding-inline: 0;
+  }
+
+  @media (min-width: 1024px) {
+    #dokuwiki__content {
+      padding-block: 2rem 3rem;
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    #dokuwiki__content {
+      padding-inline: 2.75rem;
+    }
+  }
+
+  .dw-article-frame {
+    width: 100%;
+    max-width: var(--dw-reading-width);
+    margin-inline: auto;
+
+    &.dw-workspace-wide {
+      max-width: 100%;
+    }
+
+    &.dw-surface-clean {
+      background: transparent;
+    }
+
+    &.dw-surface-card {
+      background-color: var(--dw-card-bg);
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-6);
+      padding: 1.5rem;
+      box-shadow: var(--dw-card-shadow);
+
+      @media (min-width: 768px) {
+        padding: 2rem 2.5rem;
+      }
+    }
+
+    &.dw-surface-bordered {
+      background-color: var(--dw-card-bg);
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-5);
+      padding: 1.5rem;
+
+      @media (min-width: 768px) {
+        padding: 2rem 2.25rem;
+      }
+    }
+  }
+
+  // Integrated Article Top Header (Breadcrumbs + Page Actions)
+  .dw-article-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem 1rem;
+    margin-bottom: 1.25rem;
+
+    .breadcrumb {
+      font-size: 0.8125rem;
+      --bs-breadcrumb-padding-y: 0;
+      align-items: center;
+    }
+
+    .breadcrumb-divider {
+      align-self: center;
+    }
+
+    .breadcrumb-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      line-height: 1.3;
+      color: var(--bs-fg-3);
+      text-decoration: none;
+      padding: 0.2rem 0.4rem;
+      border-radius: var(--bs-radius-3);
+
+      &:hover {
+        color: var(--bs-fg-body);
+        background-color: var(--bs-bg-2);
+      }
+
+      &.active {
+        color: var(--bs-fg-1);
+        font-weight: 500;
+      }
+    }
+  }
+
+  // Page Actions (Compact or Expanded Toolbar)
+  #dw__pagetools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+
+    .dw-pagetools-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dw-pagetools-divider {
+      width: 1px;
+      height: 1.125rem;
+      background-color: var(--bs-border-subtle);
+      margin-inline: 0.125rem;
+    }
+
+    a.dw-tool-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      line-height: 1.25;
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .menu {
+      min-width: 12.5rem;
+      padding: 0.35rem;
+      border-radius: var(--bs-radius-5);
+      box-shadow: var(--bs-box-shadow-lg);
+    }
+
+    .menu-item {
+      border-radius: var(--bs-radius-3);
+      font-size: 0.84375rem;
+      padding: 0.425rem 0.65rem;
+    }
+  }
+
+  // Article footer meta (Last modified / Page ID)
+  .dw-article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--bs-border-subtle);
+    font-size: 0.8125rem;
+    color: var(--bs-fg-3);
+  }
+
+  // -------------------------------------------------------------------------
+  // Table of Contents — Inline / Mobile Collapsible Card (.dw-toc-inline)
+  // -------------------------------------------------------------------------
+  .dw-toc-inline {
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--bs-border-subtle);
+    border-radius: var(--bs-radius-5);
+    background-color: var(--bs-bg-1);
+    overflow: hidden;
+
+    > details {
+      margin: 0;
+      border: 0;
+    }
+
+    summary.dw-toc-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.625rem 1rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--bs-fg-1);
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+      transition: background-color 0.14s ease, color 0.14s ease;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:hover {
+        background-color: var(--bs-bg-2);
+        color: var(--bs-fg-body);
+      }
+
+      .dw-toc-chevron {
+        display: inline-flex;
+        align-items: center;
+        color: var(--bs-fg-3);
+        transition: transform 0.18s ease;
+      }
+    }
+
+    > details[open] > summary.dw-toc-summary {
+      border-bottom: 1px solid var(--bs-border-subtle);
+
+      .dw-toc-chevron {
+        transform: rotate(180deg);
+      }
+    }
+
+    .dw-toc-inline-body {
+      padding: 0.625rem 0.75rem;
+      max-height: 18rem;
+      overflow-y: auto;
+      scrollbar-width: thin;
+
+      ul.toc {
+        display: block;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 0.8125rem;
+      }
+
+      &.is-multicolumn ul.toc {
+        @media (min-width: 640px) {
+          column-count: 2;
+          column-gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+          column-count: 3;
+          column-gap: 1.75rem;
+        }
+      }
+
+      li.nav-item {
+        min-width: 0;
+        break-inside: avoid;
+        margin-bottom: 0.125rem;
+      }
+
+      a.nav-link {
+        display: block;
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--bs-radius-3);
+        color: var(--bs-fg-2);
+        text-decoration: none;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        transition: background-color 0.12s ease, color 0.12s ease;
+
+        &:hover {
+          background-color: var(--bs-bg-2);
+          color: var(--bs-primary-fg);
+        }
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Table of Contents — Right Sticky Desktop Rail (#dw__toc)
+  // -------------------------------------------------------------------------
+  #dw__toc {
+    min-width: 0;
+    padding-block: 1.75rem;
+    padding-inline-start: 1rem;
+
+    .dw-toc-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bs-fg-3);
+      padding-inline: 0.75rem;
+      margin-bottom: 0.625rem;
+    }
+
+    .dw-toc-nav {
+      overflow-x: hidden;
+    }
+
+    ul.toc {
+      list-style: none;
+      padding-inline-start: 0;
+      margin-bottom: 0;
+      font-size: 0.8125rem;
+      border-inline-start: 1px solid var(--bs-border-subtle);
+    }
+
+    li.nav-item {
+      min-width: 0;
+    }
+
+    a.nav-link {
+      display: block;
+      padding: 0.28rem 0.75rem;
+      margin-inline-start: -1px;
+      border-inline-start: 2px solid transparent;
+      color: var(--bs-fg-3);
+      text-decoration: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.45;
+      transition: color 0.14s ease, border-color 0.14s ease;
+
+      &:hover {
+        color: var(--bs-fg-body);
+        border-inline-start-color: var(--bs-border-emphasized);
+      }
+
+      &.active {
+        color: var(--bs-primary-fg);
+        border-inline-start-color: var(--bs-primary-base);
+        font-weight: 600;
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Footer (clean vector footer, flush to bottom of viewport)
+  // -------------------------------------------------------------------------
+  #dokuwiki__footer {
+    border-top: 1px solid var(--bs-border-subtle);
+    background-color: var(--bs-bg-1);
+    color: var(--bs-fg-3);
+    font-size: 0.8125rem;
+    padding-block: 1.5rem;
+    margin-top: auto;
+
+    .dw-footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    @media (min-width: 1024px) {
+      .dw-footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+      }
+    }
+
+    .dw-footer-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .dw-footer-note {
+      color: var(--bs-fg-1);
+      font-weight: 500;
+    }
+
+    .dw-footer-license {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      line-height: 1.55;
+      color: var(--bs-fg-3);
+
+      .dw-license-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 1.55em;
+        color: var(--bs-fg-3);
+        flex-shrink: 0;
+      }
+
+      .dw-license-text {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.2rem 0.5rem;
+      }
+
+      a {
+        color: var(--bs-fg-2);
+        font-weight: 500;
+        text-decoration: underline;
+        text-decoration-color: color-mix(in oklch, currentcolor 35%, transparent);
+        text-underline-offset: 0.2em;
+
+        &:hover {
+          color: var(--bs-primary-fg);
+          text-decoration-color: currentcolor;
+        }
+      }
+    }
+
+    .dw-footer-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .dw-footer-powered {
+      font-size: 0.75rem;
+      color: var(--bs-fg-3);
+    }
+
+    .dw-footer-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--bs-radius-pill);
+      border: 1px solid var(--bs-border-subtle);
+      background-color: var(--bs-bg-body);
+      color: var(--bs-fg-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+
+      &:hover {
+        border-color: var(--bs-border-body);
+        color: var(--bs-fg-body);
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Minimal Back-to-Top Button (triggers smooth scroll-to-top animation on click)
+  // -------------------------------------------------------------------------
+  #dw__back_to_top.dw-btt-btn {
+    position: fixed;
+    inset-block-end: 1.5rem;
+    inset-inline-end: 1.5rem;
+    z-index: 1020;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.625rem;
+    height: 2.625rem;
+    border-radius: 50%;
+    border: 1px solid var(--bs-border-body);
+    background-color: var(--dw-card-bg);
+    color: var(--bs-fg-1);
+    text-decoration: none;
+    box-shadow: 0 2px 10px color-mix(in oklch, #000 10%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(0.5rem);
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+    &.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+
+      &:hover {
+        border-color: var(--bs-primary-base);
+        background-color: var(--bs-primary-bg);
+        color: var(--bs-primary-contrast);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  .dw-skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2000;
+    transform: translateY(-200%);
+    transition: transform 0.15s ease;
+
+    &:focus-visible {
+      transform: translateY(0);
+    }
+  }
+
+  // Keep DokuWiki indexer web-bug out of normal flex flow so it never adds a gap below the footer
+  .dw-webbug {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media print {
+    #dw__navbar,
+    .dw-sidebar,
+    #dw__pagetools,
+    #dw__toc,
+    .dw-toc-inline,
+    #dw__back_to_top,
+    .secedit,
+    .dw-anchor-link,
+    #dw__search_dialog {
+      display: none !important;
+    }
+
+    .dw-layout-grid {
+      display: block !important;
+    }
+
+    body.tpl_bootstrap6,
+    .dw-article-frame {
+      background: #fff !important;
+      color: #000 !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+  }
+}

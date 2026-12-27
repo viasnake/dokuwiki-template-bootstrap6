@@ -1,0 +1,23 @@
+{
+  "name": "dokuwiki-template-bootstrap6",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Modern Bootstrap 6 template for DokuWiki",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build:icons": "node scripts/build-icons.mjs",
+    "build:assets": "vite build",
+    "build": "npm run build:icons && npm run build:assets",
+    "dev": "vite build --watch"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.7.0",
+    "bootstrap": "6.0.0-alpha.2",
+    "bootstrap-icons": "^1.13.1"
+  },
+  "devDependencies": {
+    "sass": "^1.86.0",
+    "vite": "^6.2.0"
+  }
+}

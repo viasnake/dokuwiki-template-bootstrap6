@@ -1,0 +1,1092 @@
+// Global DokuWiki Forms, Wiki Editor, Auth Cards, Quicksearch & Media Manager
+// Unlayered under .tpl_bootstrap6 to cleanly supersede DokuWiki's unlayered core/plugin CSS.
+
+.tpl_bootstrap6 {
+  .dw-content {
+    // Unified modern styling for ALL raw DokuWiki form controls (core + plugins + admin)
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="search"],
+    input[type="url"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      display: inline-block;
+      max-width: 100%;
+      min-height: 2.25rem;
+      padding: 0.4rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: var(--bs-fg-body);
+      background-color: var(--bs-bg-body);
+      border: 1px solid var(--bs-border-body);
+      border-radius: var(--bs-radius-4);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+      &:focus {
+        border-color: var(--bs-primary-base);
+        outline: 0;
+        box-shadow: 0 0 0 3px var(--bs-primary-focus-ring);
+      }
+
+      &:disabled,
+      &[readonly] {
+        background-color: var(--bs-bg-2);
+        color: var(--bs-fg-3);
+        cursor: not-allowed;
+      }
+    }
+
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"] {
+      width: auto;
+      min-width: 10.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    select {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      appearance: none;
+      padding-inline-end: 2.25rem;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 14px 10px;
+
+      &::picker-icon {
+        display: none;
+      }
+
+      &[multiple],
+      &[size]:not([size="1"]) {
+        display: block;
+        padding-inline-end: 0.75rem;
+        background-image: none;
+      }
+    }
+
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      padding: 0.35rem 0.5rem;
+      font-size: 0.84375rem;
+      color: var(--bs-fg-2);
+      background-color: var(--bs-bg-body);
+      border: 1px solid var(--bs-border-body);
+      border-radius: var(--bs-radius-4);
+      cursor: pointer;
+
+      &::file-selector-button {
+        padding: 0.3rem 0.75rem;
+        margin-inline-end: 0.75rem;
+        font-family: inherit;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--bs-fg-body);
+        background-color: var(--bs-bg-2);
+        border: 1px solid var(--bs-border-subtle);
+        border-radius: var(--bs-radius-3);
+        cursor: pointer;
+        transition: background-color 0.14s ease, border-color 0.14s ease;
+
+        &:hover {
+          background-color: var(--bs-bg-3);
+          border-color: var(--bs-border-body);
+        }
+      }
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+      accent-color: var(--bs-primary-bg);
+      width: 1rem;
+      height: 1rem;
+      margin: 0;
+      vertical-align: middle;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    // Unified modern styling for raw unstyled DokuWiki/plugin buttons
+    button:not([class*="btn-"]):not(.toolbutton):not(.code-copy-btn):not(.pickerbutton):not(.dw-unstyled-btn),
+    input[type="submit"]:not([class*="btn-"]),
+    input[type="button"]:not([class*="btn-"]),
+    input[type="reset"]:not([class*="btn-"]) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      min-height: 2.125rem;
+      padding: 0.375rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.84375rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--bs-fg-body);
+      background-color: var(--bs-bg-body);
+      border: 1px solid var(--bs-border-body);
+      border-radius: var(--bs-radius-4);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, filter 0.14s ease;
+
+      &:hover {
+        background-color: var(--bs-bg-2);
+        border-color: var(--bs-border-emphasized);
+      }
+
+      &:focus-visible {
+        outline: var(--bs-focus-ring);
+        outline-offset: 1px;
+      }
+
+      &.primary {
+        background-color: var(--bs-primary-bg);
+        border-color: transparent;
+        color: var(--bs-primary-contrast);
+        font-weight: 600;
+
+        &:hover {
+          background-color: var(--bs-primary-bg);
+          border-color: transparent;
+          filter: brightness(1.08);
+        }
+      }
+    }
+
+    // Inline checkbox/radio label alignment globally
+    label:has(> input[type="checkbox"]),
+    label:has(> input[type="radio"]) {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      line-height: 1.4;
+      vertical-align: middle;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Account / Auth Cards (login, register, resendpwd, profile, subscribe)
+  // -------------------------------------------------------------------------
+  form#dw__login,
+  form#dw__register,
+  form#dw__resendpwd,
+  form#dw__profiledelete,
+  form#dw__updateprofile,
+  form#dw__subscribe {
+    max-width: 26rem;
+    margin: 1.75rem auto 1rem;
+    text-align: start;
+
+    > .no {
+      display: block;
+    }
+
+    fieldset {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.75rem;
+      margin: 0;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-6);
+      background-color: var(--dw-card-bg);
+      box-shadow: 0 1px 3px color-mix(in oklch, #000 4%, transparent), 0 6px 20px color-mix(in oklch, #000 4%, transparent);
+    }
+
+    fieldset > br {
+      display: none;
+    }
+
+    legend {
+      float: left;
+      width: 100%;
+      padding: 0;
+      margin-bottom: 0.25rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--bs-fg-body);
+    }
+
+    label.block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      margin: 0;
+
+      > span {
+        font-size: 0.84375rem;
+        font-weight: 600;
+        color: var(--bs-fg-1);
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+      }
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      justify-content: center;
+      padding-block: 0.55rem;
+      font-weight: 600;
+      margin-top: 0.25rem;
+    }
+
+    > p {
+      margin-top: 0.875rem;
+      margin-bottom: 0;
+      text-align: center;
+      font-size: 0.84375rem;
+      color: var(--bs-fg-2);
+    }
+
+    > p + p {
+      margin-top: 0.375rem;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Modern Wiki Editor (.editBox, #tool__bar, #dw__editform)
+  // -------------------------------------------------------------------------
+  .editBox {
+    margin-top: 1.25rem;
+
+    .toolbar {
+      margin-bottom: 0.5rem;
+    }
+
+    #tool__bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-5) var(--bs-radius-5) 0 0;
+      border-bottom: 0;
+      background-color: var(--bs-bg-1);
+
+      button.toolbutton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: var(--bs-radius-3);
+        background-color: transparent;
+        color: var(--bs-fg-body);
+        cursor: pointer;
+        transition: background-color 0.12s ease, border-color 0.12s ease;
+
+        &:hover,
+        &:focus-visible {
+          background-color: var(--bs-bg-2);
+          border-color: var(--bs-border-body);
+        }
+
+        img {
+          width: 1rem;
+          height: 1rem;
+          object-fit: contain;
+        }
+      }
+    }
+
+    #draft__status {
+      font-size: 0.8125rem;
+      color: var(--bs-fg-3);
+      margin-bottom: 0.375rem;
+    }
+
+    form#dw__editform {
+      textarea#wiki__text {
+        display: block;
+        width: 100%;
+        min-height: 26rem;
+        font-family: var(--dw-font-mono);
+        font-size: 0.875rem;
+        line-height: 1.65;
+        padding: 1rem;
+        border: 1px solid var(--bs-border-subtle);
+        border-radius: 0 0 var(--bs-radius-5) var(--bs-radius-5);
+        background-color: var(--bs-bg-body);
+        color: var(--bs-fg-body);
+        resize: vertical;
+        margin-top: -0.5rem;
+      }
+
+      // Deterministic 2-row grid: [summary] / [edit buttons | size controls] — no negative-margin hacks
+      #wiki__editbar.editBar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "summary summary"
+          "buttons sizectl";
+        align-items: center;
+        gap: 0.875rem 1rem;
+        margin-top: 0.875rem;
+        padding: 1rem 1.125rem;
+        border-radius: var(--bs-radius-5);
+        background-color: var(--bs-bg-1);
+        border: 1px solid var(--bs-border-subtle);
+
+        @media (max-width: 479px) {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas:
+            "summary"
+            "buttons"
+            "sizectl";
+        }
+      }
+
+      // DokuWiki editor.js generates <button type="button"><img src="lib/images/*.svg"></button>
+      #size__ctl {
+        grid-area: sizectl;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin: 0;
+        justify-self: end;
+
+        @media (max-width: 479px) {
+          justify-self: start;
+        }
+
+        > button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 2.125rem;
+          height: 2.125rem;
+          min-height: 0;
+          padding: 0;
+          margin: 0;
+          border: 1px solid var(--bs-border-body);
+          border-radius: var(--bs-radius-4);
+          background-color: var(--bs-bg-body);
+          line-height: 1;
+          cursor: pointer;
+          transition: background-color 0.12s ease, border-color 0.12s ease;
+
+          &:hover,
+          &:focus-visible {
+            background-color: var(--bs-bg-2);
+            border-color: var(--bs-border-emphasized);
+          }
+
+          > img {
+            display: block;
+            width: 1rem;
+            height: 1rem;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            pointer-events: none;
+          }
+        }
+      }
+
+      .summary {
+        grid-area: summary;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1.25rem;
+
+        label[for="edit__summary"] {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.5rem 0.75rem;
+          flex: 1 1 16rem;
+          min-width: 0;
+          max-width: 100%;
+          margin: 0;
+
+          > span {
+            font-size: 0.84375rem;
+            font-weight: 600;
+            color: var(--bs-fg-1);
+            white-space: nowrap;
+          }
+
+          input#edit__summary {
+            flex: 1 1 12rem;
+            min-width: 0;
+            width: 100%;
+          }
+        }
+
+        label[for="edit__minoredit"] {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          margin: 0;
+          font-size: 0.84375rem;
+          color: var(--bs-fg-1);
+          white-space: nowrap;
+        }
+      }
+
+      .editButtons {
+        grid-area: buttons;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+
+        > button {
+          min-height: 2.125rem;
+        }
+      }
+
+      > .license {
+        margin-top: 0.875rem;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--bs-radius-4);
+        background-color: var(--bs-bg-1);
+        border: 1px solid var(--bs-border-subtle);
+        font-size: 0.8125rem;
+        line-height: 1.55;
+        color: var(--bs-fg-2);
+      }
+    }
+  }
+
+  // Toolbar picker popup (smileys, special chars)
+  div.picker {
+    padding: 0.5rem;
+    border-radius: var(--bs-radius-5);
+    border: 1px solid var(--bs-border-body);
+    background-color: var(--dw-card-bg);
+    box-shadow: var(--bs-box-shadow-lg);
+
+    button.pickerbutton {
+      padding: 0.25rem;
+      border: 1px solid transparent;
+      border-radius: var(--bs-radius-3);
+      background: transparent;
+      color: var(--bs-fg-body);
+      cursor: pointer;
+
+      &:hover {
+        background-color: var(--bs-bg-2);
+      }
+    }
+  }
+
+  // Inline Quicksearch AJAX popup
+  #qsearch__out {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    min-width: 18rem;
+    max-height: 24rem;
+    overflow-y: auto;
+    z-index: 1050;
+    padding: 0.5rem;
+    border-radius: var(--bs-radius-5);
+    border: 1px solid var(--bs-border-body);
+    background-color: var(--dw-card-bg);
+    color: var(--bs-fg-body);
+    box-shadow: var(--bs-box-shadow-lg);
+    font-size: var(--bs-font-size-sm);
+
+    &:empty {
+      display: none;
+    }
+
+    strong {
+      display: block;
+      padding: 0.25rem 0.5rem;
+      font-size: var(--bs-font-size-xs);
+      color: var(--bs-fg-3);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li a {
+      display: block;
+      padding: 0.35rem 0.5rem;
+      border-radius: var(--bs-radius-3);
+      color: var(--bs-fg-body);
+      text-decoration: none;
+
+      &:hover {
+        background-color: var(--bs-primary-bg-subtle);
+        color: var(--bs-primary-fg);
+      }
+    }
+  }
+
+  // Media manager (full-page do=media)
+  #mediamanager__page {
+    display: grid;
+    grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr) minmax(14rem, 19rem);
+    gap: 1.25rem;
+    align-items: start;
+
+    &:not(:has(.panel.file .panelContent)) {
+      grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+
+      > .panel.file {
+        display: none;
+      }
+    }
+
+    > h1 {
+      grid-column: 1 / -1;
+      margin-bottom: 0.25rem;
+    }
+
+    @media (max-width: 1023px) {
+      grid-template-columns: 1fr;
+    }
+
+    .panel {
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-6);
+      background-color: var(--dw-card-bg);
+      overflow: hidden;
+      min-width: 0;
+
+      > h2 {
+        margin: 0;
+        padding: 0.875rem 1.125rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border-bottom: 1px solid var(--bs-border-subtle);
+        background-color: var(--bs-bg-1);
+      }
+
+      ul.tabs {
+        margin: 0;
+        padding: 0.25rem 0.75rem 0;
+        background-color: var(--bs-bg-1);
+        border-bottom: 1px solid var(--bs-border-subtle);
+
+        li strong {
+          display: inline-flex;
+          align-items: center;
+          padding: 0.55rem 0.85rem;
+          margin-bottom: -1px;
+          font-size: 0.84375rem;
+          font-weight: 600;
+          color: var(--bs-primary-fg);
+          border-bottom: 2px solid var(--bs-primary-base);
+        }
+      }
+    }
+
+    .panelHeader {
+      padding: 0.75rem 1.125rem;
+      background-color: var(--bs-bg-1);
+      border-bottom: 1px solid var(--bs-border-subtle);
+      font-size: 0.84375rem;
+      color: var(--bs-fg-2);
+
+      h3 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--bs-fg-body);
+        margin: 0 0 0.625rem;
+      }
+
+      form.options ul {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        li {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.25rem;
+          margin: 0;
+        }
+
+        li.listType,
+        li.sortBy {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.125rem;
+          padding: 0.2rem;
+          border: 1px solid var(--bs-border-subtle);
+          border-radius: var(--bs-radius-4);
+          background-color: var(--bs-bg-2);
+
+          // Override jQuery UI .buttonset() / .controlgroup() legacy smoothness theme styles
+          label,
+          label.ui-button,
+          label.ui-widget,
+          label.ui-state-default {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.28rem 0.7rem;
+            margin: 0;
+            border: 0;
+            border-radius: var(--bs-radius-3);
+            background: transparent;
+            background-image: none;
+            box-shadow: none;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.35;
+            color: var(--bs-fg-2);
+            cursor: pointer;
+            transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+
+            .ui-button-text,
+            > span {
+              padding: 0;
+              line-height: inherit;
+            }
+
+            &:hover,
+            &.ui-state-hover {
+              background: color-mix(in oklch, var(--bs-bg-body) 55%, transparent);
+              background-image: none;
+              border: 0;
+              color: var(--bs-fg-body);
+            }
+
+            input[type="radio"] {
+              position: absolute;
+              opacity: 0;
+              width: 1px;
+              height: 1px;
+              pointer-events: none;
+            }
+
+            &.ui-state-active,
+            &.ui-checkboxradio-checked,
+            &:has(> input:checked) {
+              background: var(--dw-card-bg);
+              background-image: none;
+              border: 0;
+              color: var(--bs-primary-fg);
+              font-weight: 600;
+              box-shadow: 0 1px 2px color-mix(in oklch, #000 8%, transparent);
+            }
+          }
+        }
+      }
+    }
+
+    .panelContent {
+      padding: 1rem 1.125rem;
+      min-height: 16rem;
+
+      ul.idx {
+        list-style: none;
+        padding-inline-start: 0;
+        margin: 0;
+        font-size: 0.875rem;
+
+        ul {
+          list-style: none;
+          padding-inline-start: 1.125rem;
+          margin-top: 0.25rem;
+        }
+
+        li {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.375rem;
+          margin-bottom: 0.25rem;
+
+          > .li {
+            display: inline;
+          }
+
+          > ul {
+            flex-basis: 100%;
+          }
+
+          a {
+            text-decoration: none;
+            padding: 0.15rem 0.45rem;
+            border-radius: var(--bs-radius-3);
+            color: var(--bs-fg-1);
+
+            &:hover {
+              background-color: var(--bs-bg-2);
+            }
+          }
+        }
+      }
+
+      .nothing {
+        padding: 2.5rem 1rem;
+        text-align: center;
+        color: var(--bs-fg-3);
+        font-size: 0.875rem;
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Recent Changes (#dw__recent) & Old Revisions (#page__revisions)
+  // -------------------------------------------------------------------------
+  form.changes {
+    > .no {
+      display: block;
+    }
+
+    .changeType {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.625rem 0.75rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-5);
+      background-color: var(--bs-bg-1);
+
+      label.quickselect {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        font-size: 0.84375rem;
+        font-weight: 500;
+        color: var(--bs-fg-2);
+      }
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.25rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-6);
+      background-color: var(--dw-card-bg);
+      overflow: hidden;
+
+      li {
+        margin: 0;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--bs-border-subtle);
+        transition: background-color 0.12s ease;
+
+        &:last-child {
+          border-bottom: 0;
+        }
+
+        &:hover {
+          background-color: var(--bs-bg-1);
+        }
+
+        &.minor {
+          color: var(--bs-fg-2);
+        }
+      }
+
+      .li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 0.625rem;
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+
+      .date {
+        font-family: var(--dw-font-mono);
+        font-size: 0.78rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--bs-fg-3);
+        white-space: nowrap;
+      }
+
+      a.wikilink1,
+      a.wikilink2 {
+        font-weight: 600;
+      }
+
+      .sum {
+        color: var(--bs-fg-2);
+        font-size: 0.84375rem;
+      }
+
+      .user {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.1rem 0.45rem;
+        border-radius: var(--bs-radius-3);
+        background-color: var(--bs-bg-2);
+        color: var(--bs-fg-2);
+        font-size: 0.75rem;
+        font-family: var(--dw-font-mono);
+      }
+
+      .sizechange {
+        font-family: var(--dw-font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.1rem 0.45rem;
+        border-radius: var(--bs-radius-pill);
+        background-color: var(--bs-bg-2);
+        color: var(--bs-fg-2);
+        white-space: nowrap;
+
+        &.positive {
+          background-color: var(--bs-success-bg-subtle);
+          color: var(--bs-success-fg);
+        }
+
+        &.negative {
+          background-color: var(--bs-danger-bg-subtle);
+          color: var(--bs-danger-fg);
+        }
+      }
+    }
+
+    .pagenav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Differences View (.diffoptions & table.diff)
+  // -------------------------------------------------------------------------
+  .diffoptions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--bs-border-subtle);
+    border-radius: var(--bs-radius-5);
+    background-color: var(--bs-bg-1);
+
+    form {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+
+      label.quickselect {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        font-size: 0.84375rem;
+        font-weight: 500;
+        color: var(--bs-fg-2);
+      }
+    }
+
+    > p {
+      margin: 0;
+      font-size: 0.8125rem;
+
+      a.difflink {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        color: var(--bs-primary-fg);
+        font-weight: 500;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  table.diff {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--bs-border-subtle);
+    border-radius: var(--bs-radius-5);
+    overflow: hidden;
+    font-size: 0.8125rem;
+
+    th,
+    td {
+      padding: 0.4rem 0.625rem;
+      border: 1px solid var(--bs-border-subtle);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--bs-bg-1);
+      font-weight: 600;
+      color: var(--bs-fg-body);
+    }
+
+    td.diffnav {
+      background-color: var(--bs-bg-1);
+      padding: 0.5rem 0.625rem;
+
+      form {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        margin: 0;
+        max-width: 100%;
+
+        select {
+          max-width: 18rem;
+        }
+      }
+
+      a.diffbothprevrev,
+      a.diffprevrev,
+      a.diffnextrev,
+      a.diffbothnextrev {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.875rem;
+        height: 1.875rem;
+        margin-inline-end: 0.25rem;
+        vertical-align: middle;
+        border: 1px solid var(--bs-border-body);
+        border-radius: var(--bs-radius-3);
+        background-color: var(--bs-bg-body);
+        color: var(--bs-fg-1);
+        text-decoration: none;
+
+        &:hover {
+          background-color: var(--bs-bg-2);
+          color: var(--bs-primary-fg);
+        }
+
+        > span {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+
+        &::before {
+          font-size: 0.9rem;
+          font-weight: 700;
+          line-height: 1;
+        }
+      }
+
+      a.diffbothprevrev::before { content: "«"; }
+      a.diffprevrev::before { content: "‹"; }
+      a.diffnextrev::before { content: "›"; }
+      a.diffbothnextrev::before { content: "»"; }
+    }
+
+    td.diff-blockheader {
+      background-color: var(--bs-bg-2);
+      color: var(--bs-fg-2);
+      font-family: var(--dw-font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    td.diff-lineheader {
+      width: 1.75rem;
+      text-align: center;
+      font-family: var(--dw-font-mono);
+      font-weight: 700;
+      color: var(--bs-fg-3);
+      user-select: none;
+    }
+
+    td.diff-addedline,
+    td.diff-deletedline,
+    td.diff-context,
+    tr td:not(.diffnav):not(.diff-blockheader):not(.diff-lineheader) {
+      font-family: var(--dw-font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    td.diff-addedline {
+      background-color: var(--bs-success-bg-subtle);
+      color: var(--bs-success-fg-emphasis);
+
+      strong.diff-mark {
+        background-color: color-mix(in oklch, var(--bs-success-base) 26%, transparent);
+        padding-inline: 0.15rem;
+        border-radius: 2px;
+        text-decoration: none;
+      }
+    }
+
+    td.diff-deletedline {
+      background-color: var(--bs-danger-bg-subtle);
+      color: var(--bs-danger-fg-emphasis);
+
+      strong.diff-mark {
+        background-color: color-mix(in oklch, var(--bs-danger-base) 26%, transparent);
+        padding-inline: 0.15rem;
+        border-radius: 2px;
+        text-decoration: none;
+      }
+    }
+
+    // Inline diff mode (difftype=inline) uses span.diff-addedline / span.diff-deletedline + ins/del
+    span.diff-addedline,
+    ins {
+      background-color: var(--bs-success-bg-subtle);
+      color: var(--bs-success-fg-emphasis);
+      padding: 0.05rem 0.25rem;
+      border-radius: 3px;
+      text-decoration: none;
+    }
+
+    span.diff-deletedline,
+    del {
+      background-color: var(--bs-danger-bg-subtle);
+      color: var(--bs-danger-fg-emphasis);
+      padding: 0.05rem 0.25rem;
+      border-radius: 3px;
+    }
+
+    td.diff-context {
+      background-color: var(--dw-card-bg);
+      color: var(--bs-fg-2);
+    }
+  }
+}

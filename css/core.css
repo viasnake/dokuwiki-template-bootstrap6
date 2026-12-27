@@ -1,0 +1,16 @@
+/*
+ * Minimal DokuWiki style.ini stylesheet (parsed by lib/exe/css.php).
+ * Bootstrap 6 CSS is loaded directly as a native stylesheet to preserve
+ * CSS Cascade Layers (@layer), oklch(), and light-dark() without lesserphp alteration.
+ */
+.dokuwiki .a11y {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

@@ -1,0 +1,402 @@
+import '../scss/main.scss';
+import { TOOLBAR_ICONS } from './toolbar-icons.js';
+
+import Alert from 'bootstrap/js/dist/alert.js';
+import Button from 'bootstrap/js/dist/button.js';
+import Carousel from 'bootstrap/js/dist/carousel.js';
+import Collapse from 'bootstrap/js/dist/collapse.js';
+import Dialog from 'bootstrap/js/dist/dialog.js';
+import Drawer from 'bootstrap/js/dist/drawer.js';
+import Menu from 'bootstrap/js/dist/menu.js';
+import Popover from 'bootstrap/js/dist/popover.js';
+import ScrollSpy from 'bootstrap/js/dist/scrollspy.js';
+import Tab from 'bootstrap/js/dist/tab.js';
+import Toast from 'bootstrap/js/dist/toast.js';
+import Toggler from 'bootstrap/js/dist/toggler.js';
+import Tooltip from 'bootstrap/js/dist/tooltip.js';
+
+window.DWBootstrap6 = {
+  Alert,
+  Button,
+  Carousel,
+  Collapse,
+  Dialog,
+  Drawer,
+  Menu,
+  Popover,
+  ScrollSpy,
+  Tab,
+  Toast,
+  Toggler,
+  Tooltip,
+};
+
+const STORAGE_KEY = 'dw-bs6-theme';
+const VALID_THEMES = ['light', 'dark', 'auto'];
+
+function getStoredTheme() {
+  try {
+    const value = window.localStorage.getItem(STORAGE_KEY);
+    return VALID_THEMES.includes(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function setStoredTheme(theme) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, theme);
+  } catch {
+    // Storage may be unavailable
+  }
+}
+
+function resolveColorMode(theme) {
+  if (theme === 'auto') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return theme;
+}
+
+function applyColorMode(theme, suppressTransitions = false) {
+  const root = document.documentElement;
+  if (suppressTransitions) {
+    root.classList.add('dw-theme-switching');
+  }
+  const resolved = resolveColorMode(theme);
+  root.setAttribute('data-bs-theme', resolved);
+  root.setAttribute('data-dw-theme-pref', theme);
+  if (suppressTransitions) {
+    void root.offsetHeight;
+    root.classList.remove('dw-theme-switching');
+  }
+}
+
+function syncThemeSwitchers(theme) {
+  document.querySelectorAll('[data-bs-theme-value]').forEach((btn) => {
+    const isActive = btn.getAttribute('data-bs-theme-value') === theme;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+
+  document.querySelectorAll('[data-dw-theme-indicator]').forEach((indicator) => {
+    const activeIcon = document.querySelector(`[data-bs-theme-value="${theme}"] svg`);
+    if (activeIcon) {
+      indicator.innerHTML = activeIcon.outerHTML;
+    }
+  });
+}
+
+function initColorModeSwitcher() {
+  const defaultTheme = document.documentElement.dataset.dwDefaultColorMode || 'auto';
+  const currentTheme = getStoredTheme() || defaultTheme;
+  applyColorMode(currentTheme);
+  syncThemeSwitchers(currentTheme);
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    const stored = getStoredTheme() || defaultTheme;
+    if (stored === 'auto') {
+      applyColorMode('auto', true);
+    }
+  });
+
+  document.querySelectorAll('[data-bs-theme-value]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-bs-theme-value');
+      if (!VALID_THEMES.includes(next)) return;
+      setStoredTheme(next);
+      applyColorMode(next, true);
+      syncThemeSwitchers(next);
+    });
+  });
+}
+
+function initCommandSearchDialog() {
+  const dialogEl = document.getElementById('dw__search_dialog');
+  const input = document.getElementById('dw__cmd_input');
+  const results = document.getElementById('dw__cmd_results');
+  if (!dialogEl || !input || !results) return;
+
+  // Platform-aware keyboard hint
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+  document.querySelectorAll('[data-dw-shortcut-kbd]').forEach((el) => {
+    el.textContent = isMac ? '⌘K' : 'Ctrl K';
+  });
+
+  const dialog = Dialog.getOrCreateInstance(dialogEl);
+
+  dialogEl.addEventListener('shown.bs.dialog', () => {
+    input.focus();
+    input.select();
+  });
+
+  // Global Ctrl+K / Cmd+K shortcut
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (dialogEl.open) {
+        dialog.hide();
+      } else {
+        dialog.show();
+      }
+      return;
+    }
+
+    // Pressing '/' outside text inputs opens search dialog
+    if (
+      event.key === '/' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      !dialogEl.open &&
+      !/^(INPUT|TEXTAREA|SELECT)$/i.test(document.activeElement?.tagName || '') &&
+      !document.activeElement?.isContentEditable
+    ) {
+      event.preventDefault();
+      dialog.show();
+    }
+  });
+
+  // Debounced live DokuWiki AJAX Quicksearch inside the dialog
+  let timer = null;
+  let controller = null;
+  const ajaxUrl = input.dataset.ajaxUrl;
+  const emptyLabel = input.dataset.emptyLabel || '';
+
+  const renderEmpty = () => {
+    results.innerHTML = `<div class="dw-cmd-empty">${emptyLabel}</div>`;
+  };
+
+  input.addEventListener('input', () => {
+    const query = input.value.trim();
+    if (timer) window.clearTimeout(timer);
+    if (controller) controller.abort();
+
+    if (!query) {
+      renderEmpty();
+      return;
+    }
+
+    timer = window.setTimeout(async () => {
+      if (!ajaxUrl) return;
+      controller = new AbortController();
+      try {
+        const body = new URLSearchParams({ call: 'qsearch', q: query });
+        const resp = await fetch(ajaxUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+          body,
+          signal: controller.signal,
+        });
+        if (!resp.ok) return;
+        const html = (await resp.text()).trim();
+        if (html) {
+          results.innerHTML = html;
+        } else {
+          renderEmpty();
+        }
+      } catch (err) {
+        if (err?.name !== 'AbortError') {
+          renderEmpty();
+        }
+      }
+    }, 180);
+  });
+}
+
+function initScrollSpy() {
+  const tocNav = document.querySelector('#dw__toc .dw-toc-nav');
+  if (!tocNav) return;
+
+  const navbar = document.getElementById('dw__navbar');
+  const offsetPx = (navbar ? navbar.offsetHeight : 56) + 24;
+
+  ScrollSpy.getOrCreateInstance(document.body, {
+    target: '#dw__toc .dw-toc-nav',
+    topMargin: `${offsetPx}px`,
+  });
+}
+
+function initHeadingAnchors() {
+  const content = document.querySelector('.dw-content[data-dw-anchors="1"]');
+  if (!content) return;
+
+  content.querySelectorAll('h1[id], h2[id], h3[id], h4[id]').forEach((heading) => {
+    if (heading.querySelector('.dw-anchor-link')) return;
+    const anchor = document.createElement('a');
+    anchor.className = 'dw-anchor-link';
+    anchor.href = `#${heading.id}`;
+    anchor.setAttribute('aria-label', heading.textContent.trim());
+    anchor.textContent = '#';
+    heading.appendChild(anchor);
+  });
+}
+
+function initNavbarHeightSync() {
+  const navbar = document.getElementById('dw__navbar');
+  if (!navbar) return;
+
+  const sync = () => {
+    const h = Math.round(navbar.getBoundingClientRect().height);
+    if (h > 0) {
+      document.documentElement.style.setProperty('--dw-navbar-actual-height', `${h}px`);
+    }
+  };
+
+  sync();
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(sync).observe(navbar);
+  } else {
+    window.addEventListener('resize', sync, { passive: true });
+  }
+}
+
+function initBackToTop() {
+  const btn = document.getElementById('dw__back_to_top');
+  if (btn) {
+    const update = () => {
+      btn.classList.toggle('is-visible', window.scrollY > 260);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+
+  document.querySelectorAll('a[href="#dokuwiki__top"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+  });
+}
+
+function initTables() {
+  document.querySelectorAll('.dw-content table.inline').forEach((table) => {
+    if (!table.parentElement?.classList.contains('dw-table-wrap')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'dw-table-wrap';
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    }
+  });
+}
+
+function initTooltipsAndPopovers() {
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+    Tooltip.getOrCreateInstance(el);
+  });
+  document.querySelectorAll('[data-bs-toggle="popover"]').forEach((el) => {
+    Popover.getOrCreateInstance(el);
+  });
+}
+
+function initShareActions() {
+  document.querySelectorAll('[data-dw-copy-url]').forEach((btn) => {
+    btn.addEventListener('click', async (event) => {
+      event.preventDefault();
+      const url = btn.getAttribute('data-dw-copy-url') || window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        const labelEl = btn.querySelector('.dw-copy-label');
+        if (labelEl) {
+          const orig = btn.dataset.originalLabel || labelEl.textContent;
+          btn.dataset.originalLabel = orig;
+          labelEl.textContent = btn.dataset.copiedLabel || 'Copied!';
+          setTimeout(() => {
+            labelEl.textContent = orig;
+          }, 1800);
+        }
+      } catch {
+        // Clipboard permission denied
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-dw-print]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.print();
+    });
+  });
+}
+
+function initBootswrapperCompat() {
+  document.querySelectorAll('.bs-wrap.alert [data-dismiss="alert"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const alertEl = btn.closest('.alert');
+      if (alertEl) {
+        Alert.getOrCreateInstance(alertEl).close();
+      }
+    });
+  });
+}
+
+function upgradeToolbarContainer(container) {
+  if (!container) return;
+
+  container.querySelectorAll('button.toolbutton img').forEach((img) => {
+    const src = img.getAttribute('src') || '';
+    const file = src.split('/').pop()?.split('?')[0] || '';
+    const inner = TOOLBAR_ICONS[file];
+    if (!inner) return;
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'dw-icon');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = inner;
+    img.replaceWith(svg);
+  });
+}
+
+function initModernToolbarIcons() {
+  const toolbar = document.getElementById('tool__bar');
+  if (toolbar) {
+    upgradeToolbarContainer(toolbar);
+    const observer = new MutationObserver(() => upgradeToolbarContainer(toolbar));
+    observer.observe(toolbar, { childList: true, subtree: true });
+  }
+
+  const sizeCtl = document.getElementById('size__ctl');
+  if (sizeCtl) {
+    const upgradeSize = () => {
+      sizeCtl.querySelectorAll('img').forEach((img) => {
+        const src = img.getAttribute('src') || '';
+        const file = src.split('/').pop()?.split('?')[0] || '';
+        const inner = TOOLBAR_ICONS[file];
+        if (!inner) return;
+
+        // Keep original img hidden or swap visually via inline SVG data URI so DokuWiki's jQuery click handler stays bound on the img!
+        const svgData = `data:image/svg+xml,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="#64748b">${inner}</svg>`
+        )}`;
+        if (img.src !== svgData) {
+          img.src = svgData;
+        }
+      });
+    };
+    upgradeSize();
+    const obs = new MutationObserver(upgradeSize);
+    obs.observe(sizeCtl, { childList: true, subtree: true });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initColorModeSwitcher();
+  initNavbarHeightSync();
+  initCommandSearchDialog();
+  initModernToolbarIcons();
+  initTables();
+  initHeadingAnchors();
+  initScrollSpy();
+  initBackToTop();
+  initTooltipsAndPopovers();
+  initShareActions();
+  initBootswrapperCompat();
+});
