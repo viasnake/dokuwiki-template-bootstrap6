@@ -22,10 +22,9 @@ $tpl = bs6_tpl();
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <?php require __DIR__ . '/tpl/head-theme-init.php'; ?>
     <title><?php echo hsc(tpl_img_getTag('IPTC.Headline', $IMG)); ?> [<?php echo hsc(strip_tags($conf['title'])); ?>]</title>
     <script>(function(H){H.className=H.className.replace(/\bno-js\b/,'js')})(document.documentElement)</script>
-    <?php require __DIR__ . '/tpl/head-theme-init.php'; ?>
     <?php echo tpl_favicon(['favicon', 'mobile']); ?>
     <?php tpl_includeFile('meta.html'); ?>
     <?php tpl_metaheaders(); ?>

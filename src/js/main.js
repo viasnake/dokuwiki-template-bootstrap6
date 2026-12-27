@@ -66,6 +66,11 @@ function applyColorMode(theme, suppressTransitions = false) {
   const resolved = resolveColorMode(theme);
   root.setAttribute('data-bs-theme', resolved);
   root.setAttribute('data-dw-theme-pref', theme);
+  root.style.colorScheme = resolved;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) {
+    meta.setAttribute('content', resolved);
+  }
   if (suppressTransitions) {
     void root.offsetHeight;
     root.classList.remove('dw-theme-switching');

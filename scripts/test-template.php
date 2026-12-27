@@ -291,6 +291,7 @@ foreach ($matrixCases as $case) {
         "[{$case['name']}] zero PHP runtime errors/warnings"
     );
     check(!str_contains($html, 'dw-btt-ring'), "[{$case['name']}] back-to-top uses clean minimal button (no SVG ring)");
+    check(str_contains($html, 'root.style.colorScheme = resolved;'), "[{$case['name']}] head theme init sets inline colorScheme before paint");
     foreach ($case['expect'] as $needle) {
         check(str_contains($html, $needle), "[{$case['name']}] contains '{$needle}'");
     }

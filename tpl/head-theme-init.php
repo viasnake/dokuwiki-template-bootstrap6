@@ -1,6 +1,6 @@
 <?php
 /**
- * FOUC-free inline color mode initializer (runs in <head> before paint).
+ * FOUC-free inline color mode initializer (runs in <head> before CSS/paint).
  *
  * @license Apache-2.0
  */
@@ -10,7 +10,9 @@ if (!defined('DOKU_INC')) {
 }
 
 $defaultColorMode = bs6_tpl()->getDefaultColorMode();
+$initialColorScheme = $defaultColorMode === 'auto' ? 'light dark' : $defaultColorMode;
 ?>
+<meta name="color-scheme" content="<?php echo hsc($initialColorScheme); ?>" />
 <script>
 (() => {
   const key = 'dw-bs6-theme';
@@ -25,7 +27,11 @@ $defaultColorMode = bs6_tpl()->getDefaultColorMode();
   const resolved = pref === 'auto'
     ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     : pref;
-  document.documentElement.setAttribute('data-bs-theme', resolved);
-  document.documentElement.setAttribute('data-dw-theme-pref', pref);
+  const root = document.documentElement;
+  root.setAttribute('data-bs-theme', resolved);
+  root.setAttribute('data-dw-theme-pref', pref);
+  root.style.colorScheme = resolved;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.setAttribute('content', resolved);
 })();
 </script>
