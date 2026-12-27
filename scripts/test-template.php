@@ -113,15 +113,17 @@ foreach ($tokenAttrMap as $setting => [$attr, $values]) {
 // ---------------------------------------------------------------------------
 $baseUrl = getenv('BS6_TEST_URL') ?: 'http://127.0.0.1:8088';
 
-function fetchUrl(string $url): array
+function fetchUrl(string $url, array $headers = []): array
 {
-    $ctx = stream_context_create([
-        'http' => [
-            'method'        => 'GET',
-            'timeout'       => 8,
-            'ignore_errors' => true,
-        ],
-    ]);
+    $opts = [
+        'method'        => 'GET',
+        'timeout'       => 8,
+        'ignore_errors' => true,
+    ];
+    if (!empty($headers)) {
+        $opts['header'] = implode("\r\n", $headers);
+    }
+    $ctx = stream_context_create(['http' => $opts]);
     $body = @file_get_contents($url, false, $ctx);
     $status = 0;
     if (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) {
@@ -299,6 +301,14 @@ foreach ($matrixCases as $case) {
         check(!str_contains($html, $needle), "[{$case['name']}] does NOT contain '{$needle}'");
     }
 }
+
+// Verify SSR theme cookie renders exact color-scheme from byte zero (zero dark-OS light-mode flash)
+[$cookieStatus, $cookieHtml] = fetchUrl($baseUrl . '/doku.php?id=start&_bs6_mode=auto', ['Cookie: dw_bs6_theme=light']);
+check($cookieStatus === 200, '[SSR cookie dw_bs6_theme=light] HTTP 200');
+check(str_contains($cookieHtml, 'data-bs-theme="light"'), '[SSR cookie dw_bs6_theme=light] sets data-bs-theme="light" server-side');
+check(str_contains($cookieHtml, 'color-scheme:light;'), '[SSR cookie dw_bs6_theme=light] sets inline style color-scheme:light server-side');
+check(str_contains($cookieHtml, '<meta name="color-scheme" content="light" />'), '[SSR cookie dw_bs6_theme=light] sets meta color-scheme="light" (never light dark)');
+check(str_contains($cookieHtml, 'data-bs-theme-value="light" aria-pressed="true"'), '[SSR cookie dw_bs6_theme=light] marks light switcher active server-side');
 
 // Verify .dev-wiki/conf/local.protected.php does not leak literal $conf[...] assignments to ConfigParser
 $devProtected = $root . '/.dev-wiki/conf/local.protected.php';

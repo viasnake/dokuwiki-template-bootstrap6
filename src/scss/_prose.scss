@@ -69,8 +69,12 @@
     h3 { font-size: 1.175rem; }
     h4 { font-size: 1.025rem; }
 
-    h1:first-child,
-    h2:first-child {
+    // Only remove top margin on the very first heading of the page (never inside subsequent
+    // .section_highlight_wrapper divs injected by DokuWiki's dw_page.sectionHighlight() on load).
+    > h1:first-child,
+    > h2:first-child,
+    > .section_highlight_wrapper:first-child > h1:first-child,
+    > .section_highlight_wrapper:first-child > h2:first-child {
       margin-top: 0;
     }
 

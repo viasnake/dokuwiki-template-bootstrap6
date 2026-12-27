@@ -2,6 +2,12 @@
 /**
  * FOUC-free inline color mode initializer (runs in <head> before CSS/paint).
  *
+ * When a visitor has selected Light/Dark (stored in cookie `dw_bs6_theme`) or the site
+ * default is explicit, PHP emits the exact `<meta name="color-scheme">` and inline
+ * `color-scheme` from byte zero. When mode is `auto` (no cookie yet), `<meta name="color-scheme">`
+ * is created by the inline script AFTER reading `localStorage` so a Dark-OS browser never
+ * paints a black canvas before JS resolves a stored Light preference.
+ *
  * @license Apache-2.0
  */
 
@@ -9,21 +15,29 @@ if (!defined('DOKU_INC')) {
     die();
 }
 
-$defaultColorMode = bs6_tpl()->getDefaultColorMode();
-$initialColorScheme = $defaultColorMode === 'auto' ? 'light dark' : $defaultColorMode;
+$tpl = bs6_tpl();
+$effectiveColorMode = $tpl->getEffectiveColorMode();
 ?>
-<meta name="color-scheme" content="<?php echo hsc($initialColorScheme); ?>" />
+<?php if ($effectiveColorMode !== 'auto'): ?>
+<meta name="color-scheme" content="<?php echo hsc($effectiveColorMode); ?>" />
+<?php else: ?>
+<noscript><meta name="color-scheme" content="light dark" /></noscript>
+<?php endif; ?>
 <script>
 (() => {
   const key = 'dw-bs6-theme';
+  const cookieName = 'dw_bs6_theme';
   const valid = ['light', 'dark', 'auto'];
-  const fallback = <?php echo json_encode($defaultColorMode, JSON_HEX_TAG); ?>;
+  const fallback = <?php echo json_encode($effectiveColorMode, JSON_HEX_TAG); ?>;
   let stored = null;
   try {
     const val = localStorage.getItem(key);
     if (valid.includes(val)) stored = val;
   } catch {}
   const pref = stored || fallback;
+  if (stored && !document.cookie.includes(cookieName + '=' + stored)) {
+    document.cookie = cookieName + '=' + stored + '; Path=/; Max-Age=31536000; SameSite=Lax';
+  }
   const resolved = pref === 'auto'
     ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     : pref;
@@ -31,7 +45,12 @@ $initialColorScheme = $defaultColorMode === 'auto' ? 'light dark' : $defaultColo
   root.setAttribute('data-bs-theme', resolved);
   root.setAttribute('data-dw-theme-pref', pref);
   root.style.colorScheme = resolved;
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  if (meta) meta.setAttribute('content', resolved);
+  let meta = document.querySelector('meta[name="color-scheme"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'color-scheme';
+    document.head.appendChild(meta);
+  }
+  meta.setAttribute('content', resolved);
 })();
 </script>

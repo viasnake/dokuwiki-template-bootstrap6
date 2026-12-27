@@ -49,6 +49,11 @@ function setStoredTheme(theme) {
   } catch {
     // Storage may be unavailable
   }
+  try {
+    document.cookie = `dw_bs6_theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  } catch {
+    // Cookie may be unavailable
+  }
 }
 
 function resolveColorMode(theme) {

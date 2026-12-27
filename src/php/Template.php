@@ -97,6 +97,21 @@ final class Template
         return $this->getChoice('defaultColorMode', ['auto', 'light', 'dark'], 'auto');
     }
 
+    /**
+     * Resolve the visitor's color mode server-side from the theme cookie (when switcher is enabled)
+     * so <html style="color-scheme:..."> and <meta name="color-scheme"> match from byte zero.
+     */
+    public function getEffectiveColorMode(): string
+    {
+        if ($this->getBool('showColorModeSwitcher', true) && isset($_COOKIE['dw_bs6_theme'])) {
+            $cookieVal = (string) $_COOKIE['dw_bs6_theme'];
+            if (in_array($cookieVal, ['auto', 'light', 'dark'], true)) {
+                return $cookieVal;
+            }
+        }
+        return $this->getDefaultColorMode();
+    }
+
     public function getNavbarStyle(): string
     {
         return $this->getChoice('navbarStyle', ['surface', 'dark', 'accent', 'transparent'], 'surface');
@@ -154,10 +169,13 @@ final class Template
     {
         global $conf, $lang;
 
+        $effectiveColorMode = $this->getEffectiveColorMode();
+
         $attrs = [
             'lang'                       => (string) ($conf['lang'] ?? 'en'),
             'dir'                        => (string) ($lang['direction'] ?? 'ltr'),
-            'data-bs-theme'              => $this->getDefaultColorMode(),
+            'data-bs-theme'              => $effectiveColorMode,
+            'data-dw-theme-pref'         => $effectiveColorMode,
             'data-dw-default-color-mode' => $this->getDefaultColorMode(),
             'data-bs6-preset'            => $this->getStylePreset(),
             'data-bs6-accent'            => $this->getAccentColor(),
@@ -170,9 +188,16 @@ final class Template
             'class'                      => 'no-js',
         ];
 
+        $styles = [];
+        if ($effectiveColorMode !== 'auto') {
+            $styles[] = 'color-scheme:' . $effectiveColorMode;
+        }
         $customColor = $this->getCustomAccentColor();
         if ($customColor !== '') {
-            $attrs['style'] = '--dw-accent:' . $customColor . ';';
+            $styles[] = '--dw-accent:' . $customColor;
+        }
+        if (!empty($styles)) {
+            $attrs['style'] = implode(';', $styles) . ';';
         }
 
         return buildAttributes($attrs);

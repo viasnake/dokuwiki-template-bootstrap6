@@ -164,6 +164,14 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                             <?php endif; ?>
 
                             <?php if ($showColorSwitcher): ?>
+                                <?php
+                                    $effectiveColorMode = $tpl->getEffectiveColorMode();
+                                    $themeIndicatorIcon = match ($effectiveColorMode) {
+                                        'light' => 'sun',
+                                        'dark'  => 'moon-stars',
+                                        default => 'circle-half',
+                                    };
+                                ?>
                                 <li class="nav-item">
                                     <button
                                         class="nav-link w-100 justify-content-between lg:justify-content-center"
@@ -175,21 +183,21 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                                         title="<?php echo hsc($tpl->lang('color_mode')); ?>"
                                     >
                                         <span class="d-inline-flex align-items-center gap-2">
-                                            <span data-dw-theme-indicator><?php echo bs6_icon('circle-half'); ?></span>
+                                            <span data-dw-theme-indicator><?php echo bs6_icon($themeIndicatorIcon); ?></span>
                                             <span class="lg:d-none"><?php echo hsc($tpl->lang('color_mode')); ?></span>
                                         </span>
                                     </button>
                                     <div class="menu">
                                         <div class="menu-header"><?php echo hsc($tpl->lang('color_mode')); ?></div>
-                                        <button type="button" class="menu-item d-flex align-items-center gap-2" data-bs-theme-value="light" aria-pressed="false">
+                                        <button type="button" class="menu-item d-flex align-items-center gap-2<?php echo $effectiveColorMode === 'light' ? ' active' : ''; ?>" data-bs-theme-value="light" aria-pressed="<?php echo $effectiveColorMode === 'light' ? 'true' : 'false'; ?>">
                                             <?php echo bs6_icon('sun'); ?>
                                             <span><?php echo hsc($tpl->lang('color_mode_light')); ?></span>
                                         </button>
-                                        <button type="button" class="menu-item d-flex align-items-center gap-2" data-bs-theme-value="dark" aria-pressed="false">
+                                        <button type="button" class="menu-item d-flex align-items-center gap-2<?php echo $effectiveColorMode === 'dark' ? ' active' : ''; ?>" data-bs-theme-value="dark" aria-pressed="<?php echo $effectiveColorMode === 'dark' ? 'true' : 'false'; ?>">
                                             <?php echo bs6_icon('moon-stars'); ?>
                                             <span><?php echo hsc($tpl->lang('color_mode_dark')); ?></span>
                                         </button>
-                                        <button type="button" class="menu-item d-flex align-items-center gap-2" data-bs-theme-value="auto" aria-pressed="false">
+                                        <button type="button" class="menu-item d-flex align-items-center gap-2<?php echo $effectiveColorMode === 'auto' ? ' active' : ''; ?>" data-bs-theme-value="auto" aria-pressed="<?php echo $effectiveColorMode === 'auto' ? 'true' : 'false'; ?>">
                                             <?php echo bs6_icon('circle-half'); ?>
                                             <span><?php echo hsc($tpl->lang('color_mode_auto')); ?></span>
                                         </button>
