@@ -38,6 +38,10 @@ DOKUWIKI_SRC=/path/to/dokuwiki mise run dev-server
 mise run test
 ```
 
+## Acknowledgements
+
+This template is an independent, clean-room implementation under the Apache License 2.0 and shares no code with existing templates. It was inspired by [Bootstrap 3 Template](https://github.com/giterlizzi/dokuwiki-template-bootstrap3) by Giuseppe Di Terlizzi.
+
 ## License
 
 [Apache License 2.0](LICENSE)
