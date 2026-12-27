@@ -4,4 +4,4 @@ email
 date     2026-12-27
 name     Bootstrap 6 Template
 desc     Bootstrap 6 template for DokuWiki.
-url      https://github.com/viasnake/dokuwiki-template-bootstrap6
+url      https://www.dokuwiki.org/template:bootstrap6
