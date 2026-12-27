@@ -417,21 +417,42 @@ final class Template
         $html = '<ul class="toc nav flex-column">';
         $minLevel = min(array_map(static fn($i) => (int) ($i['level'] ?? 1), $items));
 
-        foreach ($items as $item) {
+        foreach (array_values($items) as $idx => $item) {
             $level = max(0, (int) ($item['level'] ?? $minLevel) - $minLevel);
             $href = !empty($item['link'])
                 ? (string) $item['link']
                 : '#' . ltrim((string) ($item['hid'] ?? ''), '#');
             $title = hsc((string) ($item['title'] ?? ''));
             $indent = $level > 0 ? ' style="padding-inline-start:' . ($level * 0.85) . 'rem"' : '';
+            $linkClass = $idx === 0 ? 'nav-link active' : 'nav-link';
 
             $html .= '<li class="nav-item"' . $indent . '>';
-            $html .= '<a class="nav-link" href="' . hsc($href) . '">' . $title . '</a>';
+            $html .= '<a class="' . $linkClass . '" href="' . hsc($href) . '">' . $title . '</a>';
             $html .= '</li>';
         }
 
         $html .= '</ul>';
         return $html;
+    }
+
+    /**
+     * Mark wiki links matching the current page ID with aria-current="page" server-side
+     * so active sidebar/navbar styling renders immediately without waiting for DokuWiki JS.
+     */
+    public function markCurrentLinks(string $html): string
+    {
+        global $ID;
+        $currentId = (string) ($ID ?? '');
+        if ($currentId === '' || $html === '') {
+            return $html;
+        }
+
+        $escaped = preg_quote(hsc($currentId), '/');
+        return preg_replace(
+            '/<a\b(?![^>]*\baria-current=)([^>]*\bdata-wiki-id="' . $escaped . '"[^>]*)>/i',
+            '<a$1 aria-current="page">',
+            $html
+        ) ?? $html;
     }
 
     /**

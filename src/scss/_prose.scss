@@ -250,12 +250,16 @@
       }
     }
 
-    // Tables
-    .dw-table-wrap {
+    // Tables: style DokuWiki's native SSR <div class="table"> wrapper directly in CSS
+    // (no post-load JS DOM wrapping -> zero layout shift on first paint).
+    div.table:has(> table.inline) {
+      width: auto;
       overflow-x: auto;
       margin-block: 1.25rem;
+      margin-bottom: 1.25rem;
       border: 1px solid var(--bs-border-subtle);
       border-radius: var(--bs-radius-5);
+      background-color: transparent;
     }
 
     table.inline {

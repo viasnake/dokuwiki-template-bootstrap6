@@ -31,7 +31,7 @@ ob_start();
 tpl_includeFile($headerFile);
 tpl_include_page($sidebarPage, true, true);
 tpl_includeFile($footerFile);
-$sidebarHtml = ob_get_clean();
+$sidebarHtml = $tpl->markCurrentLinks((string) ob_get_clean());
 ?>
 <aside id="<?php echo $asideId; ?>" class="dw-sidebar <?php echo hsc($styleClass); ?> d-none lg:d-block print:d-none" aria-label="<?php echo hsc($lang['sidebar'] ?? 'Sidebar'); ?>">
     <div class="dw-sidebar-inner<?php echo $stickyClass; ?>">

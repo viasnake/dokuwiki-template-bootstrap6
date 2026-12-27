@@ -283,17 +283,6 @@ function initBackToTop() {
   });
 }
 
-function initTables() {
-  document.querySelectorAll('.dw-content table.inline').forEach((table) => {
-    if (!table.parentElement?.classList.contains('dw-table-wrap')) {
-      const wrap = document.createElement('div');
-      wrap.className = 'dw-table-wrap';
-      table.parentNode.insertBefore(wrap, table);
-      wrap.appendChild(table);
-    }
-  });
-}
-
 function initTooltipsAndPopovers() {
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
     Tooltip.getOrCreateInstance(el);
@@ -402,7 +391,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavbarHeightSync();
   initCommandSearchDialog();
   initModernToolbarIcons();
-  initTables();
   initHeadingAnchors();
   initScrollSpy();
   initBackToTop();

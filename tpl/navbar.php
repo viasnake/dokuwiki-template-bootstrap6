@@ -40,7 +40,7 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
 
             <a class="navbar-brand" href="<?php echo hsc($tpl->getHomeUrl()); ?>" accesskey="h" title="<?php echo hsc($conf['title']); ?> [H]">
                 <?php if (in_array($brandLogoMode, ['wiki', 'image'], true) && $logoUrl !== null): ?>
-                    <img id="dw__logo" src="<?php echo hsc($logoUrl); ?>" alt="" />
+                    <img id="dw__logo" src="<?php echo hsc($logoUrl); ?>" height="30" alt="" />
                 <?php elseif ($brandLogoMode === 'icon'): ?>
                     <span class="dw-brand-mark" data-dw-icon="<?php echo hsc($tpl->getBrandLogoIcon()); ?>" aria-hidden="true"><?php echo bs6_icon($tpl->getBrandLogoIcon()); ?></span>
                 <?php endif; ?>
@@ -87,8 +87,13 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
             <div class="drawer-body">
                 <div class="dw-navbar-shell">
                     <?php if ($navbarPage !== null): ?>
+                        <?php
+                            ob_start();
+                            tpl_include_page($navbarPage, true, true);
+                            $navbarLinksHtml = $tpl->markCurrentLinks((string) ob_get_clean());
+                        ?>
                         <div class="dw-navbar-links">
-                            <?php tpl_include_page($navbarPage, true, true); ?>
+                            <?php echo $navbarLinksHtml; ?>
                         </div>
                     <?php endif; ?>
 
