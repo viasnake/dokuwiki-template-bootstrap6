@@ -204,9 +204,15 @@ $matrixCases = [
         'forbid' => ['javascript:alert', '--dw-accent:red'],
     ],
     [
-        'name'   => 'brandLogoMode=icon renders built-in icon explicitly',
-        'query'  => 'id=start&_bs6_logomode=icon',
-        'expect' => ['class="dw-brand-mark"'],
+        'name'   => 'brandLogoMode=wiki (default) renders DokuWiki default logo',
+        'query'  => 'id=start&_bs6_logomode=wiki',
+        'expect' => ['id="dw__logo"', 'lib/tpl/dokuwiki/images/logo.svg'],
+        'forbid' => ['class="dw-brand-mark"'],
+    ],
+    [
+        'name'   => 'brandLogoMode=icon renders chosen brandLogoIcon explicitly',
+        'query'  => 'id=start&_bs6_logomode=icon&_bs6_logoicon=terminal',
+        'expect' => ['class="dw-brand-mark"', 'data-dw-icon="terminal"'],
         'forbid' => ['id="dw__logo"'],
     ],
     [

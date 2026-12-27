@@ -39,10 +39,10 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
             <?php endif; ?>
 
             <a class="navbar-brand" href="<?php echo hsc($tpl->getHomeUrl()); ?>" accesskey="h" title="<?php echo hsc($conf['title']); ?> [H]">
-                <?php if ($brandLogoMode === 'image' && $logoUrl !== null): ?>
+                <?php if (in_array($brandLogoMode, ['wiki', 'image'], true) && $logoUrl !== null): ?>
                     <img id="dw__logo" src="<?php echo hsc($logoUrl); ?>" alt="" />
                 <?php elseif ($brandLogoMode === 'icon'): ?>
-                    <span class="dw-brand-mark" aria-hidden="true"><?php echo bs6_icon('book'); ?></span>
+                    <span class="dw-brand-mark" data-dw-icon="<?php echo hsc($tpl->getBrandLogoIcon()); ?>" aria-hidden="true"><?php echo bs6_icon($tpl->getBrandLogoIcon()); ?></span>
                 <?php endif; ?>
                 <span class="d-flex flex-column">
                     <span id="dw__title"><?php echo hsc($conf['title']); ?></span>

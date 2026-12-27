@@ -16,8 +16,9 @@ $conf['fontFamily']            = 'sans';
 $conf['fontSize']              = 'default';
 
 // Header & Navigation
-$conf['brandLogoMode']         = 'icon';
+$conf['brandLogoMode']         = 'wiki';
 $conf['brandLogoImage']        = ':wiki:logo.png';
+$conf['brandLogoIcon']         = 'book';
 $conf['navbarPosition']        = 'sticky';
 $conf['navbarStyle']           = 'surface';
 $conf['navbarTranslucent']     = 1;

@@ -16,8 +16,9 @@ $meta['fontFamily']            = ['multichoice', '_choices' => ['sans', 'system'
 $meta['fontSize']              = ['multichoice', '_choices' => ['compact', 'default', 'comfortable']];
 
 // Header & Navigation
-$meta['brandLogoMode']         = ['multichoice', '_choices' => ['icon', 'image', 'none']];
+$meta['brandLogoMode']         = ['multichoice', '_choices' => ['wiki', 'image', 'icon', 'none']];
 $meta['brandLogoImage']        = ['string'];
+$meta['brandLogoIcon']         = ['multichoice', '_choices' => ['book', 'journal-text', 'house', 'compass', 'globe', 'layers', 'code-slash', 'terminal', 'shield-check', 'bookmark', 'star', 'gear']];
 $meta['navbarPosition']        = ['multichoice', '_choices' => ['sticky', 'fixed', 'static']];
 $meta['navbarStyle']           = ['multichoice', '_choices' => ['surface', 'dark', 'accent', 'transparent']];
 $meta['navbarTranslucent']     = ['onoff'];

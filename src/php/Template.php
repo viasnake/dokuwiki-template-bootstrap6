@@ -218,16 +218,40 @@ final class Template
 
     public function getBrandLogoMode(): string
     {
-        return $this->getChoice('brandLogoMode', ['icon', 'image', 'none'], 'icon');
+        return $this->getChoice('brandLogoMode', ['wiki', 'image', 'icon', 'none'], 'wiki');
+    }
+
+    public function getBrandLogoIcon(): string
+    {
+        return $this->getChoice(
+            'brandLogoIcon',
+            ['book', 'journal-text', 'house', 'compass', 'globe', 'layers', 'code-slash', 'terminal', 'shield-check', 'bookmark', 'star', 'gear'],
+            'book'
+        );
     }
 
     /**
-     * Resolve the explicit custom logo URL when brandLogoMode === 'image'.
-     * Never scans fallback media paths implicitly and never falls back to the built-in icon.
+     * Resolve the logo URL for 'wiki' (standard DokuWiki logo) or 'image' (explicit brandLogoImage).
      */
     public function getBrandLogoUrl(): ?string
     {
-        if ($this->getBrandLogoMode() !== 'image') {
+        $mode = $this->getBrandLogoMode();
+
+        if ($mode === 'wiki') {
+            foreach ([':wiki:logo.svg', ':logo.svg', ':wiki:logo.png', ':logo.png'] as $mediaId) {
+                if (is_file(mediaFN($mediaId))) {
+                    return ml($mediaId);
+                }
+            }
+            foreach (['lib/tpl/dokuwiki/images/logo.svg', 'lib/tpl/dokuwiki/images/logo.png'] as $coreLogo) {
+                if (is_file(DOKU_INC . $coreLogo)) {
+                    return DOKU_BASE . $coreLogo;
+                }
+            }
+            return null;
+        }
+
+        if ($mode !== 'image') {
             return null;
         }
 
