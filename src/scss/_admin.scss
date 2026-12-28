@@ -821,6 +821,16 @@
             align-items: center;
             gap: 0.5rem 0.875rem;
             font-size: 0.8125rem;
+
+            // Extension Manager sets only background-image (bug.svg / coffee.svg)
+            // on a.bugs / a.donate assuming template sets no-repeat + icon padding.
+            a.bugs,
+            a.donate {
+              background-repeat: no-repeat;
+              background-position: 0 center;
+              background-size: 1rem 1rem;
+              padding-inline-start: 1.35rem;
+            }
           }
         }
 

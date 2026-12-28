@@ -12,6 +12,12 @@
     height: 1em;
   }
 
+  // Prevent plugins that add background-image icons onto a.urlextern from tiling
+  a.urlextern {
+    background-repeat: no-repeat;
+    background-position: 0 center;
+  }
+
   // Prevent DokuWiki's <td class="check"> (e.g., ACL / User Manager) from inheriting BS6 .check styles
   td.check,
   th.check {
