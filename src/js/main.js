@@ -34,7 +34,18 @@ window.DWBootstrap6 = {
 const STORAGE_KEY = 'dw-bs6-theme';
 const VALID_THEMES = ['light', 'dark', 'auto'];
 
+function getCookieTheme() {
+  try {
+    const match = document.cookie.match(/(?:^|;\s*)dw_bs6_theme=(light|dark|auto)(?:;|$)/);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 function getStoredTheme() {
+  const cookieVal = getCookieTheme();
+  if (cookieVal) return cookieVal;
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
     return VALID_THEMES.includes(value) ? value : null;
@@ -98,17 +109,21 @@ function syncThemeSwitchers(theme) {
 }
 
 function initColorModeSwitcher() {
-  const defaultTheme = document.documentElement.dataset.dwDefaultColorMode || 'auto';
-  const currentTheme = getStoredTheme() || defaultTheme;
+  const root = document.documentElement;
+  const switcherEnabled = root.dataset.dwColorSwitcher !== '0';
+  const defaultTheme = root.dataset.dwDefaultColorMode || 'auto';
+  const currentTheme = switcherEnabled ? (getStoredTheme() || defaultTheme) : defaultTheme;
   applyColorMode(currentTheme);
   syncThemeSwitchers(currentTheme);
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const stored = getStoredTheme() || defaultTheme;
-    if (stored === 'auto') {
+    const active = switcherEnabled ? (getStoredTheme() || defaultTheme) : defaultTheme;
+    if (active === 'auto') {
       applyColorMode('auto', true);
     }
   });
+
+  if (!switcherEnabled) return;
 
   document.querySelectorAll('[data-bs-theme-value]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -386,9 +401,40 @@ function initModernToolbarIcons() {
   }
 }
 
+function initMobileSidebarDrawer() {
+  const drawerBody = document.getElementById('dw__sidebar_drawer_body');
+  if (!drawerBody) return;
+
+  const leftSlot = document.querySelector('#dokuwiki__aside .dw-sidebar-inner');
+  const rightSlot = document.querySelector('#dokuwiki__rightaside .dw-sidebar-inner');
+  const leftBody = leftSlot?.querySelector('.dw-sidebar-body') || null;
+  const rightBody = rightSlot?.querySelector('.dw-sidebar-body') || null;
+  if (!leftBody && !rightBody) return;
+
+  const sep = leftBody && rightBody ? document.createElement('hr') : null;
+  if (sep) sep.className = 'my-3';
+
+  const mq = window.matchMedia('(max-width: 1023.98px)');
+  const sync = (isMobile) => {
+    if (isMobile) {
+      if (leftBody) drawerBody.appendChild(leftBody);
+      if (sep) drawerBody.appendChild(sep);
+      if (rightBody) drawerBody.appendChild(rightBody);
+    } else {
+      sep?.remove();
+      if (leftBody && leftSlot) leftSlot.appendChild(leftBody);
+      if (rightBody && rightSlot) rightSlot.appendChild(rightBody);
+    }
+  };
+
+  sync(mq.matches);
+  mq.addEventListener('change', (e) => sync(e.matches));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initColorModeSwitcher();
   initNavbarHeightSync();
+  initMobileSidebarDrawer();
   initCommandSearchDialog();
   initModernToolbarIcons();
   initHeadingAnchors();

@@ -144,6 +144,17 @@ if ($hasRightCol) {
     </main>
 
     <?php require __DIR__ . '/tpl/footer.php'; ?>
+
+    <?php $mobileSidebarSide = $tpl->getPrimaryMobileSidebarSide(); ?>
+    <?php if ($mobileSidebarSide !== null): ?>
+        <dialog class="drawer <?php echo $mobileSidebarSide === 'right' ? 'drawer-end' : 'drawer-start'; ?> lg:d-none" id="dw__sidebar_drawer" aria-labelledby="dw__sidebar_drawer_label">
+            <div class="drawer-header">
+                <h5 class="drawer-title" id="dw__sidebar_drawer_label"><?php echo hsc($lang['sidebar'] ?? 'Sidebar'); ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="<?php echo hsc($tpl->lang('close')); ?>"></button>
+            </div>
+            <div class="drawer-body dw-sidebar" id="dw__sidebar_drawer_body"></div>
+        </dialog>
+    <?php endif; ?>
 </div>
 <div class="dw-webbug" aria-hidden="true"><?php tpl_indexerWebBug(); ?></div>
 </body>

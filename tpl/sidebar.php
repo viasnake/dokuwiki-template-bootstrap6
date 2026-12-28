@@ -1,6 +1,6 @@
 <?php
 /**
- * Responsive Sidebar partial: desktop rail/minimal/card column + native BS6 Drawer on mobile.
+ * Desktop Sidebar partial (rendered once per side; reparented into #dw__sidebar_drawer on <1024px).
  *
  * Expects $sidebarSide ('left' | 'right') to be defined by the caller.
  *
@@ -33,24 +33,10 @@ tpl_include_page($sidebarPage, true, true);
 tpl_includeFile($footerFile);
 $sidebarHtml = $tpl->markCurrentLinks((string) ob_get_clean());
 ?>
-<aside id="<?php echo $asideId; ?>" class="dw-sidebar <?php echo hsc($styleClass); ?> d-none lg:d-block print:d-none" aria-label="<?php echo hsc($lang['sidebar'] ?? 'Sidebar'); ?>">
+<aside id="<?php echo $asideId; ?>" class="dw-sidebar <?php echo hsc($styleClass); ?> d-none lg:d-block" aria-label="<?php echo hsc($lang['sidebar'] ?? 'Sidebar'); ?>">
     <div class="dw-sidebar-inner<?php echo $stickyClass; ?>">
         <div class="dw-sidebar-body">
             <?php echo $sidebarHtml; ?>
         </div>
     </div>
 </aside>
-
-<?php if ($tpl->getPrimaryMobileSidebarSide() === $side): ?>
-<dialog class="drawer <?php echo $side === 'right' ? 'drawer-end' : 'drawer-start'; ?> lg:d-none print:d-none" id="dw__sidebar_drawer" aria-labelledby="dw__sidebar_drawer_label">
-    <div class="drawer-header">
-        <h5 class="drawer-title" id="dw__sidebar_drawer_label"><?php echo hsc($lang['sidebar'] ?? 'Sidebar'); ?></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="<?php echo hsc($tpl->lang('close')); ?>"></button>
-    </div>
-    <div class="drawer-body dw-sidebar">
-        <div class="dw-sidebar-body">
-            <?php echo $sidebarHtml; ?>
-        </div>
-    </div>
-</dialog>
-<?php endif; ?>

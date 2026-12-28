@@ -548,25 +548,25 @@
   // Media manager (full-page do=media)
   #mediamanager__page {
     display: grid;
-    grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr) minmax(14rem, 19rem);
+    grid-template-columns: 1fr;
     gap: 1.25rem;
     align-items: start;
 
-    &:not(:has(.panel.file .panelContent)) {
-      grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr) minmax(14rem, 19rem);
 
-      > .panel.file {
-        display: none;
+      &:not(:has(.panel.file .panelContent)) {
+        grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
       }
+    }
+
+    &:not(:has(.panel.file .panelContent)) > .panel.file {
+      display: none;
     }
 
     > h1 {
       grid-column: 1 / -1;
       margin-bottom: 0.25rem;
-    }
-
-    @media (max-width: 1023px) {
-      grid-template-columns: 1fr;
     }
 
     .panel {
@@ -708,6 +708,7 @@
     .panelContent {
       padding: 1rem 1.125rem;
       min-height: 16rem;
+      overflow: auto;
 
       ul.idx {
         list-style: none;

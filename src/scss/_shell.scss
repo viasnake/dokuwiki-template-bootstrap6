@@ -100,7 +100,14 @@
       text-decoration: none;
       color: var(--dw-navbar-fg);
       padding-block: 0.125rem;
-      flex-shrink: 0;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    #dw__title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .dw-brand-mark {
@@ -1348,6 +1355,7 @@
   @media print {
     #dw__navbar,
     .dw-sidebar,
+    #dw__sidebar_drawer,
     .dw-breadcrumbs-stack,
     #dw__pagetools,
     #dw__toc,
