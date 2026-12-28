@@ -134,6 +134,9 @@ final class Template
 
     public function getSearchStyle(): string
     {
+        if (function_exists('actionOK') && !actionOK('search')) {
+            return 'none';
+        }
         if (!$this->shouldShow('showSearchForm')) {
             return 'none';
         }
@@ -177,6 +180,7 @@ final class Template
             'data-bs-theme'              => $effectiveColorMode,
             'data-dw-theme-pref'         => $effectiveColorMode,
             'data-dw-default-color-mode' => $this->getDefaultColorMode(),
+            'data-dw-color-switcher'     => $this->getBool('showColorModeSwitcher', true) ? '1' : '0',
             'data-bs6-preset'            => $this->getStylePreset(),
             'data-bs6-accent'            => $this->getAccentColor(),
             'data-bs6-navbar'            => $this->getNavbarStyle(),
@@ -732,15 +736,25 @@ final class Template
 
         $path = '';
         $count = count($parts);
+        $prevTarget = $start;
+        $resolver = class_exists(\dokuwiki\File\PageResolver::class)
+            ? new \dokuwiki\File\PageResolver((string) $ID)
+            : null;
         foreach ($parts as $idx => $part) {
             if ($part === '' || ($idx === 0 && $part === $start && $count === 1)) {
                 continue;
             }
             $path = $path === '' ? $part : $path . ':' . $part;
             $isLast = ($idx === $count - 1);
-            $target = $isLast ? $path : $path . ':' . $start;
+            if ($isLast) {
+                $target = $path;
+            } elseif ($resolver !== null) {
+                $target = $resolver->resolveId($path . ':');
+            } else {
+                $target = $path . ':' . $start;
+            }
 
-            if ($isLast && $part === $start && $idx > 0) {
+            if ($isLast && $idx > 0 && $prevTarget === $target) {
                 $items[count($items) - 1]['current'] = true;
                 break;
             }
@@ -751,6 +765,7 @@ final class Template
                 'label'   => $label,
                 'current' => $isLast,
             ];
+            $prevTarget = $target;
         }
 
         return $items;
@@ -784,7 +799,7 @@ final class Template
     public function getPermalink(): string
     {
         global $ID, $INFO;
-        $rev = $INFO['rev'] ?? ($INFO['lastmod'] ?? null);
+        $rev = !empty($INFO['rev']) ? $INFO['rev'] : (!empty($INFO['lastmod']) ? $INFO['lastmod'] : null);
         return wl($ID, $rev ? ['rev' => $rev] : [], true, '&');
     }
 

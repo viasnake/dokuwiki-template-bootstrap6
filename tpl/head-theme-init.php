@@ -16,7 +16,9 @@ if (!defined('DOKU_INC')) {
 }
 
 $tpl = bs6_tpl();
+$switcherEnabled = $tpl->getBool('showColorModeSwitcher', true);
 $effectiveColorMode = $tpl->getEffectiveColorMode();
+$hasThemeCookie = $switcherEnabled && isset($_COOKIE['dw_bs6_theme']) && in_array((string) $_COOKIE['dw_bs6_theme'], ['auto', 'light', 'dark'], true);
 ?>
 <?php if ($effectiveColorMode !== 'auto'): ?>
 <meta name="color-scheme" content="<?php echo hsc($effectiveColorMode); ?>" />
@@ -28,14 +30,18 @@ $effectiveColorMode = $tpl->getEffectiveColorMode();
   const key = 'dw-bs6-theme';
   const cookieName = 'dw_bs6_theme';
   const valid = ['light', 'dark', 'auto'];
+  const switcherEnabled = <?php echo $switcherEnabled ? 'true' : 'false'; ?>;
+  const hasCookie = <?php echo $hasThemeCookie ? 'true' : 'false'; ?>;
   const fallback = <?php echo json_encode($effectiveColorMode, JSON_HEX_TAG); ?>;
   let stored = null;
-  try {
-    const val = localStorage.getItem(key);
-    if (valid.includes(val)) stored = val;
-  } catch {}
+  if (switcherEnabled && !hasCookie) {
+    try {
+      const val = localStorage.getItem(key);
+      if (valid.includes(val)) stored = val;
+    } catch {}
+  }
   const pref = stored || fallback;
-  if (stored && !document.cookie.includes(cookieName + '=' + stored)) {
+  if (switcherEnabled && stored && !document.cookie.includes(cookieName + '=' + stored)) {
     document.cookie = cookieName + '=' + stored + '; Path=/; Max-Age=31536000; SameSite=Lax';
   }
   const resolved = pref === 'auto'
