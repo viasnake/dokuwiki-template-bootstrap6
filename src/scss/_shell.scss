@@ -577,7 +577,8 @@
         transition: background-color 0.12s ease, color 0.12s ease;
 
         &:hover,
-        &:focus-visible {
+        &:focus-visible,
+        &.is-selected {
           background-color: var(--bs-primary-bg-subtle);
           color: var(--bs-primary-fg);
           outline: none;

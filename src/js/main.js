@@ -182,20 +182,80 @@ function initCommandSearchDialog() {
     }
   });
 
-  // Debounced live DokuWiki AJAX Quicksearch inside the dialog
+  // Debounced live DokuWiki AJAX Quicksearch inside the dialog + keyboard arrow navigation
   let timer = null;
   let controller = null;
+  let activeIndex = -1;
   const ajaxUrl = input.dataset.ajaxUrl;
   const emptyLabel = input.dataset.emptyLabel || '';
 
+  const getLinks = () => Array.from(results.querySelectorAll('a[href]'));
+
+  const setActive = (idx) => {
+    const links = getLinks();
+    links.forEach((link) => {
+      link.classList.remove('is-selected');
+      link.removeAttribute('aria-selected');
+    });
+    if (idx < 0 || idx >= links.length) {
+      activeIndex = -1;
+      return;
+    }
+    activeIndex = idx;
+    const target = links[activeIndex];
+    target.classList.add('is-selected');
+    target.setAttribute('aria-selected', 'true');
+    target.scrollIntoView({ block: 'nearest' });
+  };
+
   const renderEmpty = () => {
+    activeIndex = -1;
     results.innerHTML = `<div class="dw-cmd-empty">${emptyLabel}</div>`;
   };
+
+  dialogEl.addEventListener('shown.bs.dialog', () => {
+    setActive(-1);
+  });
+
+  results.addEventListener('mouseover', (event) => {
+    const link = event.target?.closest?.('a[href]');
+    if (!link) return;
+    const idx = getLinks().indexOf(link);
+    if (idx >= 0 && idx !== activeIndex) {
+      setActive(idx);
+    }
+  });
+
+  const form = input.closest('form');
+  if (form) {
+    form.addEventListener('submit', (event) => {
+      const links = getLinks();
+      if (activeIndex >= 0 && links[activeIndex]) {
+        event.preventDefault();
+        window.location.assign(links[activeIndex].href);
+      }
+    });
+  }
+
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    const links = getLinks();
+    if (links.length === 0) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActive((activeIndex + 1) % links.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive(activeIndex <= 0 ? links.length - 1 : activeIndex - 1);
+    }
+  });
 
   input.addEventListener('input', () => {
     const query = input.value.trim();
     if (timer) window.clearTimeout(timer);
     if (controller) controller.abort();
+    activeIndex = -1;
 
     if (!query) {
       renderEmpty();
@@ -217,6 +277,7 @@ function initCommandSearchDialog() {
         const html = (await resp.text()).trim();
         if (html) {
           results.innerHTML = html;
+          setActive(-1);
         } else {
           renderEmpty();
         }
