@@ -414,6 +414,7 @@ function initMobileSidebarDrawer() {
   const sep = leftBody && rightBody ? document.createElement('hr') : null;
   if (sep) sep.className = 'my-3';
 
+  const drawerEl = document.getElementById('dw__sidebar_drawer');
   const mq = window.matchMedia('(max-width: 1023.98px)');
   const sync = (isMobile) => {
     if (isMobile) {
@@ -421,6 +422,9 @@ function initMobileSidebarDrawer() {
       if (sep) drawerBody.appendChild(sep);
       if (rightBody) drawerBody.appendChild(rightBody);
     } else {
+      if (drawerEl?.open) {
+        Drawer.getOrCreateInstance(drawerEl).hide();
+      }
       sep?.remove();
       if (leftBody && leftSlot) leftSlot.appendChild(leftBody);
       if (rightBody && rightSlot) rightSlot.appendChild(rightBody);
