@@ -877,15 +877,46 @@
   .dw-article-topbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 0.625rem 1rem;
     margin-bottom: 1.25rem;
+
+    .dw-breadcrumbs-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+    }
 
     .breadcrumb {
       font-size: 0.8125rem;
       --bs-breadcrumb-padding-y: 0;
       align-items: center;
+    }
+
+    .dw-breadcrumb-trace {
+      font-size: 0.75rem;
+
+      .dw-trace-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: var(--bs-fg-3);
+        margin-inline-end: 0.25rem;
+        padding: 0.15rem 0;
+        white-space: nowrap;
+
+        .dw-icon {
+          width: 0.85em;
+          height: 0.85em;
+          opacity: 0.75;
+        }
+      }
+
+      .breadcrumb-link {
+        padding: 0.15rem 0.35rem;
+      }
     }
 
     .breadcrumb-divider {

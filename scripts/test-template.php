@@ -350,5 +350,32 @@ check(str_contains($renderedNav, '<div class="menu-header">More</div>'), 'render
 check(str_contains($renderedNav, '<div class="menu-divider"></div>'), 'renderNavbarLinks preserves linked parent item + .menu-divider');
 check(!str_contains($renderedNav, '<li class="level2">'), 'renderNavbarLinks converts nested <ul> lists completely so navbar height never expands');
 
+// Verify Issue #1: youarehere + breadcrumbs (trace) work independently and simultaneously
+if (!function_exists('tpl_getConf')) {
+    function tpl_getConf($k) { return $k === 'showBreadcrumbs' ? 1 : ''; }
+}
+if (!function_exists('wl')) {
+    function wl($id = '') { return '/doku.php?id=' . urlencode((string) $id); }
+}
+if (!function_exists('p_get_first_heading')) {
+    function p_get_first_heading($id) { return ucfirst(str_replace(':', ' ', (string) $id)); }
+}
+if (!function_exists('breadcrumbs')) {
+    function breadcrumbs() { return ['start' => 'Start', 'guide:typography' => 'Typography']; }
+}
+$GLOBALS['conf']['youarehere'] = 1;
+$GLOBALS['conf']['breadcrumbs'] = 5;
+$GLOBALS['conf']['start'] = 'start';
+$GLOBALS['ID'] = 'guide:typography';
+$yahItems = $navTpl->getYouAreHereItems();
+$traceItems = $navTpl->getTraceItems();
+check(count($yahItems) === 3, 'getYouAreHereItems returns hierarchical trail when both youarehere and breadcrumbs are enabled');
+check(count($traceItems) === 2, 'getTraceItems ALSO returns visited trace when both youarehere and breadcrumbs are enabled');
+$GLOBALS['conf']['youarehere'] = 0;
+check(count($navTpl->getYouAreHereItems()) === 0 && count($navTpl->getTraceItems()) === 2, 'getTraceItems works alone when youarehere is disabled');
+$GLOBALS['conf']['youarehere'] = 1;
+$GLOBALS['conf']['breadcrumbs'] = 0;
+check(count($navTpl->getYouAreHereItems()) === 3 && count($navTpl->getTraceItems()) === 0, 'getYouAreHereItems works alone when breadcrumbs is disabled');
+
 echo "Passed: {$passes}, Failed: " . count($failures) . "\n";
 exit(count($failures) === 0 ? 0 : 1);

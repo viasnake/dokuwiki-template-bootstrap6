@@ -712,62 +712,78 @@ final class Template
      *
      * @return array<int, array{href: string, label: string, current: bool}>
      */
-    public function getBreadcrumbItems(): array
+    /**
+     * Build hierarchical "You are here" breadcrumb items (`$conf['youarehere']`).
+     *
+     * @return array<int, array{href: string, label: string, current: bool}>
+     */
+    public function getYouAreHereItems(): array
     {
         global $conf, $ID;
 
-        if (!$this->getBool('showBreadcrumbs', true)) {
+        if (!$this->getBool('showBreadcrumbs', true) || empty($conf['youarehere'])) {
             return [];
         }
 
         $items = [];
+        $parts = explode(':', (string) $ID);
+        $start = (string) ($conf['start'] ?? 'start');
 
-        if (!empty($conf['youarehere'])) {
-            $parts = explode(':', (string) $ID);
-            $start = (string) ($conf['start'] ?? 'start');
+        $items[] = [
+            'href'    => wl($start),
+            'label'   => p_get_first_heading($start) ?: $start,
+            'current' => ($ID === $start),
+        ];
 
-            $items[] = [
-                'href'    => wl($start),
-                'label'   => p_get_first_heading($start) ?: $start,
-                'current' => ($ID === $start),
-            ];
-
-            $path = '';
-            $count = count($parts);
-            foreach ($parts as $idx => $part) {
-                if ($part === '' || ($idx === 0 && $part === $start && $count === 1)) {
-                    continue;
-                }
-                $path = $path === '' ? $part : $path . ':' . $part;
-                $isLast = ($idx === $count - 1);
-                $target = $isLast ? $path : $path . ':' . $start;
-
-                if ($isLast && $part === $start && $idx > 0) {
-                    $items[count($items) - 1]['current'] = true;
-                    break;
-                }
-
-                $label = p_get_first_heading($target) ?: $part;
-                $items[] = [
-                    'href'    => wl($target),
-                    'label'   => $label,
-                    'current' => $isLast,
-                ];
+        $path = '';
+        $count = count($parts);
+        foreach ($parts as $idx => $part) {
+            if ($part === '' || ($idx === 0 && $part === $start && $count === 1)) {
+                continue;
             }
-            return $items;
+            $path = $path === '' ? $part : $path . ':' . $part;
+            $isLast = ($idx === $count - 1);
+            $target = $isLast ? $path : $path . ':' . $start;
+
+            if ($isLast && $part === $start && $idx > 0) {
+                $items[count($items) - 1]['current'] = true;
+                break;
+            }
+
+            $label = p_get_first_heading($target) ?: $part;
+            $items[] = [
+                'href'    => wl($target),
+                'label'   => $label,
+                'current' => $isLast,
+            ];
         }
 
-        if (!empty($conf['breadcrumbs'])) {
-            $crumbs = breadcrumbs();
-            $keys = array_keys($crumbs);
-            $lastKey = end($keys);
-            foreach ($crumbs as $id => $name) {
-                $items[] = [
-                    'href'    => wl($id),
-                    'label'   => (string) $name,
-                    'current' => ($id === $lastKey),
-                ];
-            }
+        return $items;
+    }
+
+    /**
+     * Build recently-visited "Trace" breadcrumb items (`$conf['breadcrumbs']`).
+     *
+     * @return array<int, array{href: string, label: string, current: bool}>
+     */
+    public function getTraceItems(): array
+    {
+        global $conf;
+
+        if (!$this->getBool('showBreadcrumbs', true) || empty($conf['breadcrumbs'])) {
+            return [];
+        }
+
+        $items = [];
+        $crumbs = breadcrumbs();
+        $keys = array_keys($crumbs);
+        $lastKey = end($keys);
+        foreach ($crumbs as $id => $name) {
+            $items[] = [
+                'href'    => wl($id),
+                'label'   => (string) $name,
+                'current' => ($id === $lastKey),
+            ];
         }
 
         return $items;
