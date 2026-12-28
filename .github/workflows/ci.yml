@@ -1,0 +1,86 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout template
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: dokuwiki-template-bootstrap6
+
+      - name: Checkout DokuWiki core for integration tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: dokuwiki/dokuwiki
+          depth: 1
+          path: dokuwiki
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: dokuwiki-template-bootstrap6/package-lock.json
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Build, lint, test, and package
+        working-directory: dokuwiki-template-bootstrap6
+        run: |
+          npm ci
+          npm run build
+          find . -maxdepth 3 -name '*.php' -not -path './node_modules/*' -not -path './.dev-wiki/*' -print0 | xargs -0 -n1 php -l
+          DOKUWIKI_SRC="${GITHUB_WORKSPACE}/dokuwiki" bash scripts/dev-server.sh >/dev/null 2>&1 &
+          SRV_PID=$!
+          trap 'kill $SRV_PID 2>/dev/null || true' EXIT
+          for _ in $(seq 1 25); do
+            curl -sf http://127.0.0.1:8088/doku.php >/dev/null 2>&1 && break
+            sleep 0.2
+          done
+          php scripts/test-template.php
+          bash scripts/package.sh
+
+      - name: Upload packaged zip artifact
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-zip
+          path: dokuwiki-template-bootstrap6/dokuwiki-template-bootstrap6.zip
+          if-no-files-found: error
+
+  release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download packaged zip artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-zip
+
+      - name: Attach zip archive to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" dokuwiki-template-bootstrap6.zip --clobber --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create "${TAG}" dokuwiki-template-bootstrap6.zip --title "${TAG}" --generate-notes --repo "${GITHUB_REPOSITORY}"
+          fi
