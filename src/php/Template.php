@@ -456,6 +456,212 @@ final class Template
     }
 
     /**
+     * Render wiki-driven navbar HTML with SSR Bootstrap 6 dropdown menus for nested lists.
+     * Any top-level `<li>` containing a nested `<ul>` is converted to a native Bootstrap 6
+     * `[data-bs-toggle="menu"]` trigger + `.menu` container (zero JS flash, zero layout shift).
+     */
+    public function renderNavbarLinks(string $html): string
+    {
+        $html = $this->markCurrentLinks($html);
+        if ($html === '' || stripos($html, '<ul') === false || !class_exists(\DOMDocument::class)) {
+            return $html;
+        }
+
+        $prevErrors = libxml_use_internal_errors(true);
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $loaded = $dom->loadHTML(
+            '<?xml encoding="UTF-8"><div id="dw-bs6-nav-root">' . $html . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevErrors);
+
+        if (!$loaded) {
+            return $html;
+        }
+
+        $root = $dom->getElementById('dw-bs6-nav-root');
+        if (!$root instanceof \DOMElement) {
+            return $html;
+        }
+
+        $chevronSvg = Icons::render('chevron-down', 'dw-icon dw-nav-caret');
+
+        foreach (iterator_to_array($root->childNodes) as $child) {
+            if (!$child instanceof \DOMElement || strtolower($child->tagName) !== 'ul') {
+                continue;
+            }
+            $this->transformNavbarList($dom, $child, $chevronSvg);
+        }
+
+        $out = '';
+        foreach ($root->childNodes as $node) {
+            $out .= $dom->saveHTML($node);
+        }
+        return $out;
+    }
+
+    private function transformNavbarList(\DOMDocument $dom, \DOMElement $ul, string $chevronSvg): void
+    {
+        foreach (iterator_to_array($ul->childNodes) as $li) {
+            if (!$li instanceof \DOMElement || strtolower($li->tagName) !== 'li') {
+                continue;
+            }
+
+            $nestedUl = null;
+            $labelContainer = null;
+            foreach ($li->childNodes as $child) {
+                if (!$child instanceof \DOMElement) {
+                    continue;
+                }
+                $tag = strtolower($child->tagName);
+                if ($tag === 'ul' && $nestedUl === null) {
+                    $nestedUl = $child;
+                } elseif ($tag === 'div' && $labelContainer === null) {
+                    $labelContainer = $child;
+                }
+            }
+
+            if ($nestedUl === null) {
+                continue;
+            }
+
+            $labelText = trim($labelContainer !== null ? $labelContainer->textContent : '');
+            $parentLink = null;
+            if ($labelContainer !== null) {
+                $links = $labelContainer->getElementsByTagName('a');
+                if ($links->length > 0 && $links->item(0) instanceof \DOMElement) {
+                    $parentLink = $links->item(0);
+                    if ($labelText === '') {
+                        $labelText = trim($parentLink->textContent);
+                    }
+                }
+            }
+            if ($labelText === '') {
+                $labelText = $this->lang('menu');
+            }
+
+            $hasActiveChild = false;
+            foreach ($nestedUl->getElementsByTagName('a') as $nestedA) {
+                if ($nestedA instanceof \DOMElement && $nestedA->getAttribute('aria-current') === 'page') {
+                    $hasActiveChild = true;
+                    break;
+                }
+            }
+            if ($parentLink !== null && $parentLink->getAttribute('aria-current') === 'page') {
+                $hasActiveChild = true;
+            }
+
+            // Build native Bootstrap 6 menu trigger button
+            $btn = $dom->createElement('button');
+            $btn->setAttribute('type', 'button');
+            $btn->setAttribute('class', 'dw-nav-dropdown-toggle' . ($hasActiveChild ? ' active' : ''));
+            $btn->setAttribute('data-bs-toggle', 'menu');
+            $btn->setAttribute('data-bs-placement', 'bottom-start');
+            $btn->setAttribute('aria-expanded', 'false');
+
+            $labelSpan = $dom->createElement('span');
+            $labelSpan->appendChild($dom->createTextNode($labelText));
+            $btn->appendChild($labelSpan);
+
+            $caretFrag = $dom->createDocumentFragment();
+            if (@$caretFrag->appendXML($chevronSvg)) {
+                $btn->appendChild($caretFrag);
+            }
+
+            // Build native Bootstrap 6 .menu container
+            $menu = $dom->createElement('div');
+            $menu->setAttribute('class', 'menu');
+
+            if ($parentLink !== null) {
+                $clonedParent = $parentLink->cloneNode(true);
+                if ($clonedParent instanceof \DOMElement) {
+                    $this->decorateMenuLink($clonedParent);
+                    $menu->appendChild($clonedParent);
+                    $divider = $dom->createElement('div');
+                    $divider->setAttribute('class', 'menu-divider');
+                    $menu->appendChild($divider);
+                }
+            }
+
+            $this->populateMenuFromList($dom, $menu, $nestedUl);
+
+            while ($li->firstChild !== null) {
+                $li->removeChild($li->firstChild);
+            }
+            $existingClass = trim($li->getAttribute('class'));
+            $li->setAttribute('class', trim($existingClass . ' dw-nav-dropdown'));
+            $li->appendChild($btn);
+            $li->appendChild($menu);
+        }
+    }
+
+    private function populateMenuFromList(\DOMDocument $dom, \DOMElement $menu, \DOMElement $ul): void
+    {
+        foreach ($ul->childNodes as $li) {
+            if (!$li instanceof \DOMElement || strtolower($li->tagName) !== 'li') {
+                continue;
+            }
+
+            $subUl = null;
+            $labelDiv = null;
+            foreach ($li->childNodes as $child) {
+                if (!$child instanceof \DOMElement) {
+                    continue;
+                }
+                $tag = strtolower($child->tagName);
+                if ($tag === 'ul' && $subUl === null) {
+                    $subUl = $child;
+                } elseif ($tag === 'div' && $labelDiv === null) {
+                    $labelDiv = $child;
+                }
+            }
+
+            $sourceEl = $labelDiv ?? $li;
+            $anchor = null;
+            foreach ($sourceEl->getElementsByTagName('a') as $a) {
+                if ($a instanceof \DOMElement) {
+                    $anchor = $a;
+                    break;
+                }
+            }
+
+            if ($anchor !== null) {
+                $cloned = $anchor->cloneNode(true);
+                if ($cloned instanceof \DOMElement) {
+                    $this->decorateMenuLink($cloned);
+                    $menu->appendChild($cloned);
+                }
+            } else {
+                $text = trim($sourceEl->textContent);
+                if ($text !== '') {
+                    $header = $dom->createElement('div');
+                    $header->setAttribute('class', 'menu-header');
+                    $header->appendChild($dom->createTextNode($text));
+                    $menu->appendChild($header);
+                }
+            }
+
+            if ($subUl !== null) {
+                $this->populateMenuFromList($dom, $menu, $subUl);
+            }
+        }
+    }
+
+    private function decorateMenuLink(\DOMElement $a): void
+    {
+        $cls = trim($a->getAttribute('class'));
+        $parts = $cls !== '' ? preg_split('/\s+/', $cls) ?: [] : [];
+        if (!in_array('menu-item', $parts, true)) {
+            $parts[] = 'menu-item';
+        }
+        if ($a->getAttribute('aria-current') === 'page' && !in_array('active', $parts, true)) {
+            $parts[] = 'active';
+        }
+        $a->setAttribute('class', implode(' ', $parts));
+    }
+
+    /**
      * @return AbstractItem[]
      */
     public function getSiteMenuItems(): array

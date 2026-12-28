@@ -90,7 +90,7 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                         <?php
                             ob_start();
                             tpl_include_page($navbarPage, true, true);
-                            $navbarLinksHtml = $tpl->markCurrentLinks((string) ob_get_clean());
+                            $navbarLinksHtml = $tpl->renderNavbarLinks((string) ob_get_clean());
                         ?>
                         <div class="dw-navbar-links">
                             <?php echo $navbarLinksHtml; ?>

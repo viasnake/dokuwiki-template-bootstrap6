@@ -320,5 +320,35 @@ if (is_file($devProtected)) {
     );
 }
 
+// Verify SSR nested navbar dropdown transformation (Template::renderNavbarLinks)
+require_once $root . '/src/php/Icons.php';
+require_once $root . '/src/php/Template.php';
+if (!function_exists('hsc')) {
+    function hsc($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
+}
+$navTpl = \viasnake\dokuwiki\template\bootstrap6\Template::getInstance();
+$GLOBALS['ID'] = 'guide:typography';
+$sampleNav = '<ul>'
+    . '<li class="level1"><div class="li"><a href="/start" class="wikilink1" data-wiki-id="start">Home</a></div></li>'
+    . '<li class="level1 node"><div class="li">Guide</div><ul>'
+    . '<li class="level2"><div class="li"><a href="/guide/start" class="wikilink1" data-wiki-id="guide:start">Getting Started</a></div></li>'
+    . '<li class="level2"><div class="li"><a href="/guide/typography" class="wikilink1" data-wiki-id="guide:typography">Typography</a></div></li>'
+    . '<li class="level2 node"><div class="li">More</div><ul>'
+    . '<li class="level3"><div class="li"><a href="/guide/components" class="wikilink1" data-wiki-id="guide:components">Components</a></div></li>'
+    . '</ul></li>'
+    . '</ul></li>'
+    . '<li class="level1 node"><div class="li"><a href="/about" class="wikilink1" data-wiki-id="about">About</a></div><ul>'
+    . '<li class="level2"><div class="li"><a href="/about/team" class="wikilink1" data-wiki-id="about:team">Team</a></div></li>'
+    . '</ul></li>'
+    . '</ul>';
+$renderedNav = $navTpl->renderNavbarLinks($sampleNav);
+check(str_contains($renderedNav, 'class="dw-nav-dropdown-toggle active"'), 'renderNavbarLinks marks dropdown toggle active when child link is current');
+check(str_contains($renderedNav, 'data-bs-toggle="menu"'), 'renderNavbarLinks emits Bootstrap 6 data-bs-toggle="menu" trigger');
+check(str_contains($renderedNav, '<div class="menu">'), 'renderNavbarLinks emits Bootstrap 6 .menu container');
+check(str_contains($renderedNav, 'class="wikilink1 menu-item active"'), 'renderNavbarLinks marks active child .menu-item');
+check(str_contains($renderedNav, '<div class="menu-header">More</div>'), 'renderNavbarLinks renders nested sub-label as .menu-header');
+check(str_contains($renderedNav, '<div class="menu-divider"></div>'), 'renderNavbarLinks preserves linked parent item + .menu-divider');
+check(!str_contains($renderedNav, '<li class="level2">'), 'renderNavbarLinks converts nested <ul> lists completely so navbar height never expands');
+
 echo "Passed: {$passes}, Failed: " . count($failures) . "\n";
 exit(count($failures) === 0 ? 0 : 1);
