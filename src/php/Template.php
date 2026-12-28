@@ -708,11 +708,6 @@ final class Template
     }
 
     /**
-     * Compute hierarchical "you are here" or trace breadcrumbs as structured pairs.
-     *
-     * @return array<int, array{href: string, label: string, current: bool}>
-     */
-    /**
      * Build hierarchical "You are here" breadcrumb items (`$conf['youarehere']`).
      *
      * @return array<int, array{href: string, label: string, current: bool}>
@@ -768,21 +763,18 @@ final class Template
      */
     public function getTraceItems(): array
     {
-        global $conf;
+        global $conf, $ID;
 
         if (!$this->getBool('showBreadcrumbs', true) || empty($conf['breadcrumbs'])) {
             return [];
         }
 
         $items = [];
-        $crumbs = breadcrumbs();
-        $keys = array_keys($crumbs);
-        $lastKey = end($keys);
-        foreach ($crumbs as $id => $name) {
+        foreach (breadcrumbs() as $id => $name) {
             $items[] = [
                 'href'    => wl($id),
                 'label'   => (string) $name,
-                'current' => ($id === $lastKey),
+                'current' => ((string) $id === (string) $ID),
             ];
         }
 

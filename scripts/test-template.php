@@ -350,9 +350,19 @@ check(str_contains($renderedNav, '<div class="menu-header">More</div>'), 'render
 check(str_contains($renderedNav, '<div class="menu-divider"></div>'), 'renderNavbarLinks preserves linked parent item + .menu-divider');
 check(!str_contains($renderedNav, '<li class="level2">'), 'renderNavbarLinks converts nested <ul> lists completely so navbar height never expands');
 
-// Verify Issue #1: youarehere + breadcrumbs (trace) work independently and simultaneously
+// Verify Issue #1: youarehere + breadcrumbs (trace) HTML output across all 5 config combinations + aria-current accuracy
+if (!defined('DOKU_INC')) {
+    define('DOKU_INC', $root . '/');
+}
+$GLOBALS['_test_show_breadcrumbs'] = 1;
 if (!function_exists('tpl_getConf')) {
-    function tpl_getConf($k) { return $k === 'showBreadcrumbs' ? 1 : ''; }
+    function tpl_getConf($k) { return $k === 'showBreadcrumbs' ? $GLOBALS['_test_show_breadcrumbs'] : ''; }
+}
+if (!function_exists('bs6_tpl')) {
+    function bs6_tpl() { return \viasnake\dokuwiki\template\bootstrap6\Template::getInstance(); }
+}
+if (!function_exists('bs6_icon')) {
+    function bs6_icon(string $name, string $class = 'dw-icon') { return \viasnake\dokuwiki\template\bootstrap6\Icons::render($name, $class); }
 }
 if (!function_exists('wl')) {
     function wl($id = '') { return '/doku.php?id=' . urlencode((string) $id); }
@@ -363,19 +373,51 @@ if (!function_exists('p_get_first_heading')) {
 if (!function_exists('breadcrumbs')) {
     function breadcrumbs() { return ['start' => 'Start', 'guide:typography' => 'Typography']; }
 }
-$GLOBALS['conf']['youarehere'] = 1;
-$GLOBALS['conf']['breadcrumbs'] = 5;
-$GLOBALS['conf']['start'] = 'start';
-$GLOBALS['ID'] = 'guide:typography';
-$yahItems = $navTpl->getYouAreHereItems();
-$traceItems = $navTpl->getTraceItems();
-check(count($yahItems) === 3, 'getYouAreHereItems returns hierarchical trail when both youarehere and breadcrumbs are enabled');
-check(count($traceItems) === 2, 'getTraceItems ALSO returns visited trace when both youarehere and breadcrumbs are enabled');
-$GLOBALS['conf']['youarehere'] = 0;
-check(count($navTpl->getYouAreHereItems()) === 0 && count($navTpl->getTraceItems()) === 2, 'getTraceItems works alone when youarehere is disabled');
-$GLOBALS['conf']['youarehere'] = 1;
-$GLOBALS['conf']['breadcrumbs'] = 0;
-check(count($navTpl->getYouAreHereItems()) === 3 && count($navTpl->getTraceItems()) === 0, 'getYouAreHereItems works alone when breadcrumbs is disabled');
+
+$renderBreadcrumbsHtml = static function (int $show, int $yah, int $bc, string $pageId = 'guide:typography') use ($root): string {
+    $GLOBALS['_test_show_breadcrumbs'] = $show;
+    $GLOBALS['conf']['youarehere'] = $yah;
+    $GLOBALS['conf']['breadcrumbs'] = $bc;
+    $GLOBALS['conf']['start'] = 'start';
+    $GLOBALS['lang']['youarehere'] = 'You are here: ';
+    $GLOBALS['lang']['breadcrumb'] = 'Trace:';
+    $GLOBALS['ID'] = $pageId;
+    ob_start();
+    require $root . '/tpl/breadcrumbs.php';
+    return (string) ob_get_clean();
+};
+
+$bcBoth = $renderBreadcrumbsHtml(1, 1, 5);
+check(
+    str_contains($bcBoth, 'dw-breadcrumbs-youarehere') && str_contains($bcBoth, 'dw-breadcrumbs-trace'),
+    'breadcrumbs.php renders BOTH youarehere and trace HTML when both are enabled'
+);
+check(
+    str_contains($bcBoth, 'aria-current="page"') && str_contains($bcBoth, 'Typography'),
+    'breadcrumbs.php marks current page with aria-current="page" when ID matches trace item'
+);
+
+$bcYahOnly = $renderBreadcrumbsHtml(1, 1, 0);
+check(
+    str_contains($bcYahOnly, 'dw-breadcrumbs-youarehere') && !str_contains($bcYahOnly, 'dw-breadcrumbs-trace'),
+    'breadcrumbs.php renders ONLY youarehere HTML when breadcrumbs=0'
+);
+
+$bcTraceOnly = $renderBreadcrumbsHtml(1, 0, 5);
+check(
+    !str_contains($bcTraceOnly, 'dw-breadcrumbs-youarehere') && str_contains($bcTraceOnly, 'dw-breadcrumbs-trace'),
+    'breadcrumbs.php renders ONLY trace HTML when youarehere=0'
+);
+
+check(trim($renderBreadcrumbsHtml(1, 0, 0)) === '', 'breadcrumbs.php renders empty HTML when both youarehere=0 and breadcrumbs=0');
+check(trim($renderBreadcrumbsHtml(0, 1, 5)) === '', 'breadcrumbs.php renders empty HTML when showBreadcrumbs=0');
+
+// Non-existent/unrecorded page must NOT falsely mark the last trace item as aria-current="page"
+$bcNonExistent = $renderBreadcrumbsHtml(1, 0, 5, 'nonexistent:page');
+check(
+    str_contains($bcNonExistent, 'dw-breadcrumbs-trace') && !str_contains($bcNonExistent, 'aria-current="page"'),
+    'breadcrumbs.php does not set aria-current="page" on last trace item when current $ID is not in trace'
+);
 
 echo "Passed: {$passes}, Failed: " . count($failures) . "\n";
 exit(count($failures) === 0 ? 0 : 1);
