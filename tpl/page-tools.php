@@ -71,15 +71,20 @@ foreach ($pageItems as $item) {
                             type="button"
                             class="menu-item d-flex align-items-center gap-2"
                             data-dw-copy-url="<?php echo hsc($tpl->getPermalink()); ?>"
-                            data-copied-label="<?php echo hsc($tpl->lang('copied')); ?>"
+                            data-copied-label="<?php echo hsc($tpl->lang('permalink_copied')); ?>"
                         >
                             <?php echo bs6_icon('link-45deg'); ?>
-                            <span class="dw-copy-label"><?php echo hsc($tpl->lang('copy_permalink')); ?></span>
+                            <span><?php echo hsc($tpl->lang('copy_permalink')); ?></span>
                         </button>
-                        <a href="<?php echo hsc($tpl->getFeedUrl()); ?>" class="menu-item d-flex align-items-center gap-2" rel="nofollow">
+                        <button
+                            type="button"
+                            class="menu-item d-flex align-items-center gap-2"
+                            data-dw-copy-url="<?php echo hsc($tpl->getFeedUrl()); ?>"
+                            data-copied-label="<?php echo hsc($tpl->lang('rss_url_copied')); ?>"
+                        >
                             <?php echo bs6_icon('rss'); ?>
-                            <span><?php echo hsc($tpl->lang('rss_feed')); ?></span>
-                        </a>
+                            <span><?php echo hsc($tpl->lang('copy_rss_url')); ?></span>
+                        </button>
                         <button type="button" class="menu-item d-flex align-items-center gap-2" data-dw-print>
                             <?php echo bs6_icon('printer'); ?>
                             <span><?php echo hsc($tpl->lang('print_page')); ?></span>
@@ -115,14 +120,22 @@ foreach ($pageItems as $item) {
                     type="button"
                     class="btn-text theme-secondary btn-xs btn-icon"
                     data-dw-copy-url="<?php echo hsc($tpl->getPermalink()); ?>"
-                    data-copied-label="<?php echo hsc($tpl->lang('copied')); ?>"
+                    data-copied-label="<?php echo hsc($tpl->lang('permalink_copied')); ?>"
                     title="<?php echo hsc($tpl->lang('copy_permalink')); ?>"
+                    aria-label="<?php echo hsc($tpl->lang('copy_permalink')); ?>"
                 >
                     <?php echo bs6_icon('link-45deg'); ?>
                 </button>
-                <a href="<?php echo hsc($tpl->getFeedUrl()); ?>" class="btn-text theme-secondary btn-xs btn-icon" title="<?php echo hsc($tpl->lang('rss_feed')); ?>" rel="nofollow">
+                <button
+                    type="button"
+                    class="btn-text theme-secondary btn-xs btn-icon"
+                    data-dw-copy-url="<?php echo hsc($tpl->getFeedUrl()); ?>"
+                    data-copied-label="<?php echo hsc($tpl->lang('rss_url_copied')); ?>"
+                    title="<?php echo hsc($tpl->lang('copy_rss_url')); ?>"
+                    aria-label="<?php echo hsc($tpl->lang('copy_rss_url')); ?>"
+                >
                     <?php echo bs6_icon('rss'); ?>
-                </a>
+                </button>
                 <button type="button" class="btn-text theme-secondary btn-xs btn-icon" data-dw-print title="<?php echo hsc($tpl->lang('print_page')); ?>">
                     <?php echo bs6_icon('printer'); ?>
                 </button>
