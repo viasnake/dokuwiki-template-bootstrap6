@@ -100,7 +100,14 @@
       text-decoration: none;
       color: var(--dw-navbar-fg);
       padding-block: 0.125rem;
-      flex-shrink: 0;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    #dw__title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .dw-brand-mark {
@@ -569,8 +576,12 @@
         text-decoration: none;
         transition: background-color 0.12s ease, color 0.12s ease;
 
-        &:hover,
-        &:focus-visible {
+        &:hover {
+          background-color: var(--bs-bg-2);
+        }
+
+        &:focus-visible,
+        &.is-selected {
           background-color: var(--bs-primary-bg-subtle);
           color: var(--bs-primary-fg);
           outline: none;
@@ -1348,6 +1359,7 @@
   @media print {
     #dw__navbar,
     .dw-sidebar,
+    #dw__sidebar_drawer,
     .dw-breadcrumbs-stack,
     #dw__pagetools,
     #dw__toc,

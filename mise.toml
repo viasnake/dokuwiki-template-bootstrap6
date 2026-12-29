@@ -14,6 +14,21 @@ run = "find . -maxdepth 3 -name '*.php' -not -path './node_modules/*' -not -path
 description = "Start a local DokuWiki dev server with bootstrap6 template"
 run = "bash scripts/dev-server.sh"
 
+[tasks.package]
+description = "Build and package distributable dokuwiki-template-bootstrap6.zip"
+run = "npm run build && bash scripts/package.sh"
+
 [tasks.test]
 description = "Run automated config, CSS cascade, and design-pattern matrix tests"
-run = "php scripts/test-template.php"
+run = """
+if ! curl -sf http://127.0.0.1:${PORT:-8088}/doku.php >/dev/null 2>&1; then
+  bash scripts/dev-server.sh >/dev/null 2>&1 &
+  SRV_PID=$!
+  trap 'kill $SRV_PID 2>/dev/null || true' EXIT
+  for _ in $(seq 1 20); do
+    curl -sf http://127.0.0.1:${PORT:-8088}/doku.php >/dev/null 2>&1 && break
+    sleep 0.2
+  done
+fi
+php scripts/test-template.php
+"""

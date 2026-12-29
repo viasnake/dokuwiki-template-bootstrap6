@@ -1,4 +1,6 @@
 node_modules/
+assets/dist/
 .dev-wiki/
+dokuwiki-template-bootstrap6.zip
 .DS_Store
 *.log

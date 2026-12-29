@@ -24,10 +24,10 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
 ?>
 <nav <?php echo $tpl->getNavbarAttributes(); ?> aria-label="<?php echo hsc($tpl->lang('navigation')); ?>">
     <div class="<?php echo hsc($tpl->getContainerClass()); ?> d-flex align-items-center justify-content-between gap-2">
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 min-w-0">
             <?php if ($hasMobileSidebar): ?>
                 <button
-                    class="dw-nav-icon-btn lg:d-none"
+                    class="dw-nav-icon-btn lg:d-none flex-shrink-0"
                     type="button"
                     data-bs-toggle="drawer"
                     data-bs-target="#dw__sidebar_drawer"
@@ -40,11 +40,11 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
 
             <a class="navbar-brand" href="<?php echo hsc($tpl->getHomeUrl()); ?>" accesskey="h" title="<?php echo hsc($conf['title']); ?> [H]">
                 <?php if (in_array($brandLogoMode, ['wiki', 'image'], true) && $logoUrl !== null): ?>
-                    <img id="dw__logo" src="<?php echo hsc($logoUrl); ?>" height="30" alt="" />
+                    <img id="dw__logo" class="flex-shrink-0" src="<?php echo hsc($logoUrl); ?>" height="30" alt="" />
                 <?php elseif ($brandLogoMode === 'icon'): ?>
                     <span class="dw-brand-mark" data-dw-icon="<?php echo hsc($tpl->getBrandLogoIcon()); ?>" aria-hidden="true"><?php echo bs6_icon($tpl->getBrandLogoIcon()); ?></span>
                 <?php endif; ?>
-                <span class="d-flex flex-column">
+                <span class="d-flex flex-column min-w-0">
                     <span id="dw__title"><?php echo hsc($conf['title']); ?></span>
                     <?php if (!empty($conf['tagline'])): ?>
                         <span class="dw-tagline d-none xl:d-block"><?php echo hsc($conf['tagline']); ?></span>
@@ -53,7 +53,7 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
             </a>
         </div>
 
-        <div class="d-flex align-items-center gap-1 lg:d-none">
+        <div class="d-flex align-items-center gap-1 lg:d-none flex-shrink-0">
             <?php if ($searchStyle === 'dialog'): ?>
                 <button
                     type="button"

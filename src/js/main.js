@@ -34,7 +34,18 @@ window.DWBootstrap6 = {
 const STORAGE_KEY = 'dw-bs6-theme';
 const VALID_THEMES = ['light', 'dark', 'auto'];
 
+function getCookieTheme() {
+  try {
+    const match = document.cookie.match(/(?:^|;\s*)dw_bs6_theme=(light|dark|auto)(?:;|$)/);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 function getStoredTheme() {
+  const cookieVal = getCookieTheme();
+  if (cookieVal) return cookieVal;
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
     return VALID_THEMES.includes(value) ? value : null;
@@ -98,17 +109,21 @@ function syncThemeSwitchers(theme) {
 }
 
 function initColorModeSwitcher() {
-  const defaultTheme = document.documentElement.dataset.dwDefaultColorMode || 'auto';
-  const currentTheme = getStoredTheme() || defaultTheme;
+  const root = document.documentElement;
+  const switcherEnabled = root.dataset.dwColorSwitcher !== '0';
+  const defaultTheme = root.dataset.dwDefaultColorMode || 'auto';
+  const currentTheme = switcherEnabled ? (getStoredTheme() || defaultTheme) : defaultTheme;
   applyColorMode(currentTheme);
   syncThemeSwitchers(currentTheme);
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const stored = getStoredTheme() || defaultTheme;
-    if (stored === 'auto') {
+    const active = switcherEnabled ? (getStoredTheme() || defaultTheme) : defaultTheme;
+    if (active === 'auto') {
       applyColorMode('auto', true);
     }
   });
+
+  if (!switcherEnabled) return;
 
   document.querySelectorAll('[data-bs-theme-value]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -167,50 +182,116 @@ function initCommandSearchDialog() {
     }
   });
 
-  // Debounced live DokuWiki AJAX Quicksearch inside the dialog
+  // Debounced live DokuWiki AJAX Quicksearch inside the dialog + keyboard arrow navigation
   let timer = null;
   let controller = null;
+  let activeIndex = -1;
   const ajaxUrl = input.dataset.ajaxUrl;
-  const emptyLabel = input.dataset.emptyLabel || '';
+  const emptyHint = results.querySelector('.dw-cmd-empty');
 
-  const renderEmpty = () => {
-    results.innerHTML = `<div class="dw-cmd-empty">${emptyLabel}</div>`;
+  const getLinks = () => Array.from(results.querySelectorAll('a[href]'));
+
+  const setActive = (idx) => {
+    const links = getLinks();
+    links.forEach((link) => {
+      link.classList.remove('is-selected');
+      link.removeAttribute('aria-selected');
+    });
+    if (idx < 0 || idx >= links.length) {
+      activeIndex = -1;
+      return;
+    }
+    activeIndex = idx;
+    const target = links[activeIndex];
+    target.classList.add('is-selected');
+    target.setAttribute('aria-selected', 'true');
+    target.scrollIntoView({ block: 'nearest' });
   };
+
+  dialogEl.addEventListener('show.bs.dialog', () => {
+    setActive(-1);
+  });
+
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    const links = getLinks();
+    if (links.length === 0) return;
+
+    if (event.key === 'Enter' && links[activeIndex]) {
+      event.preventDefault();
+      links[activeIndex].click();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActive((activeIndex + 1) % links.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive(activeIndex <= 0 ? links.length - 1 : activeIndex - 1);
+    }
+  });
 
   input.addEventListener('input', () => {
     const query = input.value.trim();
     if (timer) window.clearTimeout(timer);
     if (controller) controller.abort();
 
-    if (!query) {
-      renderEmpty();
-      return;
-    }
+    // Invalidate links immediately without re-announcing the hint on every keystroke.
+    activeIndex = -1;
+    if (!results.contains(emptyHint)) results.replaceChildren(emptyHint ?? '');
+    if (!query || !ajaxUrl) return;
 
     timer = window.setTimeout(async () => {
-      if (!ajaxUrl) return;
       controller = new AbortController();
+      const { signal } = controller;
       try {
         const body = new URLSearchParams({ call: 'qsearch', q: query });
         const resp = await fetch(ajaxUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
           body,
-          signal: controller.signal,
+          signal,
         });
         if (!resp.ok) return;
         const html = (await resp.text()).trim();
-        if (html) {
+        if (html && !signal.aborted && input.value.trim() === query) {
           results.innerHTML = html;
-        } else {
-          renderEmpty();
         }
-      } catch (err) {
-        if (err?.name !== 'AbortError') {
-          renderEmpty();
-        }
+      } catch {
+        // The full-text form remains available when quicksearch fails.
       }
     }, 180);
+  });
+}
+
+function initSearchFilters() {
+  document.querySelectorAll('form.search-results-form .advancedOptions').forEach((filters, index) => {
+    // DokuWiki's search.js toggles .advancedOptions and aria-hidden from a saved preference.
+    filters.classList.replace('advancedOptions', 'dw-search-filters');
+    filters.style.removeProperty('display');
+    filters.removeAttribute('aria-hidden');
+
+    filters.querySelectorAll(':scope > .toggle').forEach((toggle) => {
+      const current = toggle.querySelector(':scope > .current');
+      const list = toggle.querySelector(':scope > ul');
+      if (!current || !list) return;
+
+      const details = document.createElement('details');
+      details.name = `dw-search-filters-${index}`;
+      details.className = toggle.className;
+      const summary = document.createElement('summary');
+      summary.className = current.className;
+      summary.append(...current.childNodes);
+      current.replaceWith(summary);
+      list.removeAttribute('aria-expanded');
+      details.append(...toggle.childNodes);
+      toggle.replaceWith(details);
+
+      details.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && details.open) {
+          details.open = false;
+          summary.focus();
+        }
+      });
+    });
   });
 }
 
@@ -386,10 +467,46 @@ function initModernToolbarIcons() {
   }
 }
 
+function initMobileSidebarDrawer() {
+  const drawerBody = document.getElementById('dw__sidebar_drawer_body');
+  if (!drawerBody) return;
+
+  const leftSlot = document.querySelector('#dokuwiki__aside .dw-sidebar-inner');
+  const rightSlot = document.querySelector('#dokuwiki__rightaside .dw-sidebar-inner');
+  const leftBody = leftSlot?.querySelector('.dw-sidebar-body') || null;
+  const rightBody = rightSlot?.querySelector('.dw-sidebar-body') || null;
+  if (!leftBody && !rightBody) return;
+
+  const sep = leftBody && rightBody ? document.createElement('hr') : null;
+  if (sep) sep.className = 'my-3';
+
+  const drawerEl = document.getElementById('dw__sidebar_drawer');
+  const mq = window.matchMedia('(max-width: 1023.98px)');
+  const sync = (isMobile) => {
+    if (isMobile) {
+      if (leftBody) drawerBody.appendChild(leftBody);
+      if (sep) drawerBody.appendChild(sep);
+      if (rightBody) drawerBody.appendChild(rightBody);
+    } else {
+      if (drawerEl?.open) {
+        Drawer.getOrCreateInstance(drawerEl).hide();
+      }
+      sep?.remove();
+      if (leftBody && leftSlot) leftSlot.appendChild(leftBody);
+      if (rightBody && rightSlot) rightSlot.appendChild(rightBody);
+    }
+  };
+
+  sync(mq.matches);
+  mq.addEventListener('change', (e) => sync(e.matches));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initColorModeSwitcher();
   initNavbarHeightSync();
+  initMobileSidebarDrawer();
   initCommandSearchDialog();
+  initSearchFilters();
   initModernToolbarIcons();
   initHeadingAnchors();
   initScrollSpy();

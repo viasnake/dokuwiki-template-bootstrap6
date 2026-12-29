@@ -374,28 +374,6 @@
       }
     }
 
-    // Search results
-    .search_results {
-      dt {
-        font-size: var(--bs-font-size-md);
-        font-weight: 600;
-        margin-top: 1rem;
-      }
-
-      dd.snippet {
-        color: var(--bs-fg-2);
-        font-size: var(--bs-font-size-sm);
-        margin-bottom: 0.25rem;
-      }
-
-      .search_hit {
-        background-color: var(--bs-warning-bg-subtle);
-        color: var(--bs-warning-fg-emphasis);
-        padding: 0.05rem 0.2rem;
-        border-radius: var(--bs-radius-2);
-      }
-    }
-
     // Admin menu grid
     ul.admin_tasks,
     ul.admin_plugins {

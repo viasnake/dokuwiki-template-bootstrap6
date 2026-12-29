@@ -9,10 +9,7 @@ A [DokuWiki](https://www.dokuwiki.org/) template built with [Bootstrap 6](https:
 
 ## Installation
 
-1. Copy or extract this template into `lib/tpl/bootstrap6`.
-2. Select `bootstrap6` under **Admin → Configuration Settings → Display → template**.
-
-Built assets (`assets/dist/`, `assets/icons/`) are included in the repository; no build step is required on the server.
+Install via DokuWiki's **Extension Manager**, or download `dokuwiki-template-bootstrap6.zip` from [Releases](https://github.com/viasnake/dokuwiki-template-bootstrap6/releases/latest) and extract `bootstrap6/` into `lib/tpl/bootstrap6`, then select `bootstrap6` under **Admin → Configuration Settings → Display → template**.
 
 ## Configuration
 
@@ -37,6 +34,10 @@ mise run lint-php
 DOKUWIKI_SRC=/path/to/dokuwiki mise run dev-server
 mise run test
 ```
+
+With the dev server running, install the Chromium headless shell once with
+`npx playwright-core install chromium --only-shell`, then run `npm run test:search`
+to check search suggestions and keyboard access to the search filters.
 
 ## Acknowledgements
 
