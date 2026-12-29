@@ -52,6 +52,8 @@ jobs:
             sleep 0.2
           done
           php scripts/test-template.php
+          npx playwright-core install chromium --only-shell
+          npm run test:search
           bash scripts/package.sh
 
       - name: Upload packaged zip artifact

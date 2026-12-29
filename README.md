@@ -35,6 +35,10 @@ DOKUWIKI_SRC=/path/to/dokuwiki mise run dev-server
 mise run test
 ```
 
+With the dev server running, install the Chromium headless shell once with
+`npx playwright-core install chromium --only-shell`, then run `npm run test:search`
+to check search suggestions and keyboard access to the search filters.
+
 ## Acknowledgements
 
 This template is an independent, clean-room implementation under the Apache License 2.0 and shares no code with existing templates. It was inspired by [Bootstrap 3 Template](https://github.com/giterlizzi/dokuwiki-template-bootstrap3) by Giuseppe Di Terlizzi.
