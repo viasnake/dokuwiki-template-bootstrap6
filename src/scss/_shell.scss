@@ -576,7 +576,10 @@
         text-decoration: none;
         transition: background-color 0.12s ease, color 0.12s ease;
 
-        &:hover,
+        &:hover {
+          background-color: var(--bs-bg-2);
+        }
+
         &:focus-visible,
         &.is-selected {
           background-color: var(--bs-primary-bg-subtle);

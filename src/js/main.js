@@ -187,7 +187,7 @@ function initCommandSearchDialog() {
   let controller = null;
   let activeIndex = -1;
   const ajaxUrl = input.dataset.ajaxUrl;
-  const emptyLabel = input.dataset.emptyLabel || '';
+  const emptyHint = results.querySelector('.dw-cmd-empty');
 
   const getLinks = () => Array.from(results.querySelectorAll('a[href]'));
 
@@ -208,41 +208,19 @@ function initCommandSearchDialog() {
     target.scrollIntoView({ block: 'nearest' });
   };
 
-  const renderEmpty = () => {
-    activeIndex = -1;
-    results.innerHTML = `<div class="dw-cmd-empty">${emptyLabel}</div>`;
-  };
-
-  dialogEl.addEventListener('shown.bs.dialog', () => {
+  dialogEl.addEventListener('show.bs.dialog', () => {
     setActive(-1);
   });
-
-  results.addEventListener('mouseover', (event) => {
-    const link = event.target?.closest?.('a[href]');
-    if (!link) return;
-    const idx = getLinks().indexOf(link);
-    if (idx >= 0 && idx !== activeIndex) {
-      setActive(idx);
-    }
-  });
-
-  const form = input.closest('form');
-  if (form) {
-    form.addEventListener('submit', (event) => {
-      const links = getLinks();
-      if (activeIndex >= 0 && links[activeIndex]) {
-        event.preventDefault();
-        window.location.assign(links[activeIndex].href);
-      }
-    });
-  }
 
   input.addEventListener('keydown', (event) => {
     if (event.isComposing) return;
     const links = getLinks();
     if (links.length === 0) return;
 
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'Enter' && links[activeIndex]) {
+      event.preventDefault();
+      links[activeIndex].click();
+    } else if (event.key === 'ArrowDown') {
       event.preventDefault();
       setActive((activeIndex + 1) % links.length);
     } else if (event.key === 'ArrowUp') {
@@ -255,36 +233,30 @@ function initCommandSearchDialog() {
     const query = input.value.trim();
     if (timer) window.clearTimeout(timer);
     if (controller) controller.abort();
-    activeIndex = -1;
 
-    if (!query) {
-      renderEmpty();
-      return;
-    }
+    // Invalidate links immediately without re-announcing the hint on every keystroke.
+    activeIndex = -1;
+    if (!results.contains(emptyHint)) results.replaceChildren(emptyHint ?? '');
+    if (!query || !ajaxUrl) return;
 
     timer = window.setTimeout(async () => {
-      if (!ajaxUrl) return;
       controller = new AbortController();
+      const { signal } = controller;
       try {
         const body = new URLSearchParams({ call: 'qsearch', q: query });
         const resp = await fetch(ajaxUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
           body,
-          signal: controller.signal,
+          signal,
         });
         if (!resp.ok) return;
         const html = (await resp.text()).trim();
-        if (html) {
+        if (html && !signal.aborted && input.value.trim() === query) {
           results.innerHTML = html;
-          setActive(-1);
-        } else {
-          renderEmpty();
         }
-      } catch (err) {
-        if (err?.name !== 'AbortError') {
-          renderEmpty();
-        }
+      } catch {
+        // The full-text form remains available when quicksearch fails.
       }
     }, 180);
   });

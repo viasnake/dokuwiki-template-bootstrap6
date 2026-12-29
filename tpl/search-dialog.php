@@ -37,7 +37,6 @@ if ($tpl->getSearchStyle() !== 'dialog') {
                 placeholder="<?php echo hsc($tpl->lang('search_placeholder')); ?>"
                 autocomplete="off"
                 data-ajax-url="<?php echo hsc(DOKU_BASE . 'lib/exe/ajax.php'); ?>"
-                data-empty-label="<?php echo hsc($tpl->lang('search_hint')); ?>"
             />
             <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="<?php echo hsc($tpl->lang('close')); ?>"></button>
         </div>
