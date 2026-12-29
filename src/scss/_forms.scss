@@ -329,8 +329,7 @@
     border-radius: var(--bs-radius-6);
     background-color: var(--bs-bg-1);
 
-    // Always show filter pills directly below the search bar; hide DokuWiki's legacy toggle button
-    button.toggleAssistant {
+    &:has(.dw-search-filters) button.toggleAssistant {
       display: none !important;
     }
 
@@ -356,22 +355,22 @@
       }
     }
 
-    .advancedOptions {
+    .dw-search-filters {
       flex: 1 0 100%;
-      display: flex !important;
+      display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
       padding-top: 0.75rem;
       margin-top: 0.25rem;
       border-top: 1px solid var(--bs-border-subtle);
 
-      .toggle {
+      details {
         position: relative;
         display: inline-block;
         float: none;
         margin: 0;
 
-        > .current {
+        > summary {
           display: inline-flex;
           align-items: center;
           gap: 0.4rem;
@@ -384,15 +383,26 @@
           font-weight: 500;
           cursor: pointer;
 
+          &::-webkit-details-marker {
+            display: none;
+          }
+
           &::after {
-            content: "▾";
-            font-size: 0.7rem;
+            content: "";
+            border: 0.3rem solid transparent;
+            border-bottom: 0;
+            border-top-color: currentColor;
             opacity: 0.65;
           }
 
           &:hover {
             border-color: var(--bs-border-emphasized);
             background-color: var(--bs-bg-2);
+          }
+
+          &:focus-visible {
+            outline: 2px solid var(--bs-primary-base);
+            outline-offset: 2px;
           }
 
           &.changed {
@@ -403,8 +413,11 @@
           }
         }
 
+        &[open] > summary::after {
+          transform: rotate(180deg);
+        }
+
         > ul {
-          display: none;
           position: absolute;
           top: calc(100% + 4px);
           inset-inline-start: 0;
@@ -444,11 +457,6 @@
               }
             }
           }
-        }
-
-        &.open > ul,
-        > ul[aria-expanded="true"] {
-          display: block;
         }
       }
     }

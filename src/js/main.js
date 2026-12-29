@@ -262,6 +262,39 @@ function initCommandSearchDialog() {
   });
 }
 
+function initSearchFilters() {
+  document.querySelectorAll('form.search-results-form .advancedOptions').forEach((filters, index) => {
+    // DokuWiki's search.js toggles .advancedOptions and aria-hidden from a saved preference.
+    filters.classList.replace('advancedOptions', 'dw-search-filters');
+    filters.style.removeProperty('display');
+    filters.removeAttribute('aria-hidden');
+
+    filters.querySelectorAll(':scope > .toggle').forEach((toggle) => {
+      const current = toggle.querySelector(':scope > .current');
+      const list = toggle.querySelector(':scope > ul');
+      if (!current || !list) return;
+
+      const details = document.createElement('details');
+      details.name = `dw-search-filters-${index}`;
+      details.className = toggle.className;
+      const summary = document.createElement('summary');
+      summary.className = current.className;
+      summary.append(...current.childNodes);
+      current.replaceWith(summary);
+      list.removeAttribute('aria-expanded');
+      details.append(...toggle.childNodes);
+      toggle.replaceWith(details);
+
+      details.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && details.open) {
+          details.open = false;
+          summary.focus();
+        }
+      });
+    });
+  });
+}
+
 function initScrollSpy() {
   const tocNav = document.querySelector('#dw__toc .dw-toc-nav');
   if (!tocNav) return;
@@ -473,6 +506,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavbarHeightSync();
   initMobileSidebarDrawer();
   initCommandSearchDialog();
+  initSearchFilters();
   initModernToolbarIcons();
   initHeadingAnchors();
   initScrollSpy();
