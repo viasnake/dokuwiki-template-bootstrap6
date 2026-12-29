@@ -149,6 +149,42 @@
       dialog#dw__navbar_drawer {
         --dw-navbar-fg: var(--bs-fg-body);
         color: var(--bs-fg-body);
+
+        .nav-item {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .menu.show {
+          position: static !important;
+          inset: auto !important;
+          transform: none !important;
+          width: auto;
+          min-width: 0;
+          margin: 0.25rem 0 0.375rem 0.55rem !important;
+          padding: 0.125rem 0 0.125rem 0.5rem;
+          border: 0;
+          border-left: 2px solid var(--bs-border-subtle);
+          border-radius: 0;
+          background-color: transparent;
+          box-shadow: none;
+        }
+
+        .dw-navbar-controls .menu.show .menu-header {
+          display: none;
+        }
+
+        .nav-link .dw-nav-caret {
+          width: 0.75rem;
+          height: 0.75rem;
+          opacity: 0.65;
+          transition: transform 0.15s ease;
+        }
+
+        .nav-link[aria-expanded="true"] .dw-nav-caret {
+          transform: rotate(180deg);
+        }
       }
     }
 
@@ -229,20 +265,6 @@
         .menu-item[aria-current="page"] {
           color: var(--bs-primary-contrast);
           font-weight: 600;
-        }
-      }
-
-      // Inside mobile drawer (<1024px), expand dropdown menus inline at full width so they never overlap controls below
-      @media (max-width: 1023.98px) {
-        .menu.show {
-          position: static !important;
-          inset: auto !important;
-          transform: none !important;
-          width: 100%;
-          margin-top: 0.25rem;
-          box-shadow: none;
-          border: 1px solid var(--bs-border-subtle);
-          background-color: var(--bs-bg-1);
         }
       }
     }

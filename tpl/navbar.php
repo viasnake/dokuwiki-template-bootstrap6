@@ -158,6 +158,7 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                                             <?php echo bs6_icon('sliders'); ?>
                                             <span class="lg:d-none"><?php echo hsc($tpl->lang('site_tools')); ?></span>
                                         </span>
+                                        <span class="lg:d-none d-inline-flex align-items-center"><?php echo bs6_icon('chevron-down', 'dw-nav-caret'); ?></span>
                                     </button>
                                     <div class="menu">
                                         <div class="menu-header"><?php echo hsc($tpl->lang('site_tools')); ?></div>
@@ -191,6 +192,7 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                                             <span data-dw-theme-indicator><?php echo bs6_icon($themeIndicatorIcon); ?></span>
                                             <span class="lg:d-none"><?php echo hsc($tpl->lang('color_mode')); ?></span>
                                         </span>
+                                        <span class="lg:d-none d-inline-flex align-items-center"><?php echo bs6_icon('chevron-down', 'dw-nav-caret'); ?></span>
                                     </button>
                                     <div class="menu">
                                         <div class="menu-header"><?php echo hsc($tpl->lang('color_mode')); ?></div>
@@ -223,10 +225,11 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                                             data-bs-placement="bottom-end"
                                             aria-expanded="false"
                                         >
-                                            <span class="d-inline-flex align-items-center gap-1">
+                                            <span class="d-inline-flex align-items-center gap-2">
                                                 <?php echo bs6_icon('person-circle'); ?>
                                                 <span><?php echo hsc($INFO['userinfo']['name'] ?? ($_SERVER['REMOTE_USER'] ?? '')); ?></span>
                                             </span>
+                                            <span class="lg:d-none d-inline-flex align-items-center"><?php echo bs6_icon('chevron-down', 'dw-nav-caret'); ?></span>
                                         </button>
                                         <div class="menu">
                                             <div class="menu-header"><?php echo hsc($_SERVER['REMOTE_USER'] ?? ''); ?></div>
