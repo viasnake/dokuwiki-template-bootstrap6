@@ -373,22 +373,79 @@ function initTooltipsAndPopovers() {
   });
 }
 
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  const ok = document.execCommand('copy');
+  textarea.remove();
+  if (!ok) {
+    throw new Error('Copy command failed');
+  }
+}
+
+function showCopyToast(message) {
+  let container = document.getElementById('dw__toast_container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'dw__toast_container';
+    container.className = 'toast-container position-fixed bottom-0 end-0 p-3 print:d-none';
+    document.body.appendChild(container);
+  }
+
+  container.querySelectorAll('.toast[data-dw-copy-toast]').forEach((el) => {
+    Toast.getInstance(el)?.dispose();
+    el.remove();
+  });
+
+  const toastEl = document.createElement('div');
+  toastEl.className = 'toast';
+  toastEl.dataset.dwCopyToast = '1';
+  toastEl.setAttribute('role', 'status');
+  toastEl.setAttribute('aria-live', 'polite');
+  toastEl.setAttribute('aria-atomic', 'true');
+
+  const row = document.createElement('div');
+  row.className = 'd-flex align-items-center';
+
+  const body = document.createElement('div');
+  body.className = 'toast-body flex-grow-1';
+  body.textContent = message;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'btn-close me-2 flex-shrink-0';
+  closeBtn.setAttribute('data-bs-dismiss', 'toast');
+  closeBtn.setAttribute('aria-label', 'Close');
+
+  row.append(body, closeBtn);
+  toastEl.appendChild(row);
+  container.appendChild(toastEl);
+
+  toastEl.addEventListener('hidden.bs.toast', () => {
+    Toast.getInstance(toastEl)?.dispose();
+    toastEl.remove();
+  }, { once: true });
+
+  Toast.getOrCreateInstance(toastEl, { delay: 2800 }).show();
+}
+
 function initShareActions() {
   document.querySelectorAll('[data-dw-copy-url]').forEach((btn) => {
     btn.addEventListener('click', async (event) => {
       event.preventDefault();
       const url = btn.getAttribute('data-dw-copy-url') || window.location.href;
       try {
-        await navigator.clipboard.writeText(url);
-        const labelEl = btn.querySelector('.dw-copy-label');
-        if (labelEl) {
-          const orig = btn.dataset.originalLabel || labelEl.textContent;
-          btn.dataset.originalLabel = orig;
-          labelEl.textContent = btn.dataset.copiedLabel || 'Copied!';
-          setTimeout(() => {
-            labelEl.textContent = orig;
-          }, 1800);
-        }
+        await copyText(url);
+        showCopyToast(btn.dataset.copiedLabel || 'Copied');
       } catch {
         // Clipboard permission denied
       }

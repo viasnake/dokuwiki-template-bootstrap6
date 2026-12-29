@@ -191,7 +191,7 @@ if ($pingStatus !== 200) {
 }
 
 $httpCases = [
-    ['default modern + left rail + aside TOC', 'id=start', ['data-bs6-preset="modern"', 'id="dokuwiki__aside"', 'id="dw__toc"'], ['id="dokuwiki__rightaside"']],
+    ['default modern + left rail + aside TOC', 'id=start', ['data-bs6-preset="modern"', 'id="dokuwiki__aside"', 'id="dw__toc"', 'data-dw-copy-url="' . $baseUrl . '/feed.php"'], ['id="dokuwiki__rightaside"', 'href="' . $baseUrl . '/feed.php" class="menu-item']],
     ['classic + clean orthogonality', 'id=start&_bs6_preset=classic&_bs6_surface=clean', ['data-bs6-preset="classic"', 'dw-surface-clean'], ['data-bs6-surface="card"']],
     ['flatly + surface dark navbar', 'id=start&_bs6_preset=flatly&_bs6_navbar=surface', ['data-dw-navbar-style="surface" data-bs-theme="dark"'], []],
     ['flatly + transparent navbar stays light', 'id=start&_bs6_preset=flatly&_bs6_navbar=transparent', ['data-dw-navbar-style="transparent"'], ['data-dw-navbar-style="transparent" data-bs-theme="dark"']],
