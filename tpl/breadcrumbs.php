@@ -14,8 +14,8 @@ if (!defined('DOKU_INC')) {
 global $lang;
 
 $tpl = bs6_tpl();
-$youAreHere = $tpl->getYouAreHereItems();
-$trace = $tpl->getTraceItems();
+$youAreHere = isset($youAreHere) && is_array($youAreHere) ? $youAreHere : $tpl->getYouAreHereItems();
+$trace = isset($trace) && is_array($trace) ? $trace : $tpl->getTraceItems();
 
 if (empty($youAreHere) && empty($trace)) {
     return;

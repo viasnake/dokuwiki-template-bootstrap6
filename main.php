@@ -38,6 +38,10 @@ $hasAsideToc = ($tocLayout === 'aside' && !$hasRight && !empty($tocItems));
 $hasInlineToc = (($tocLayout === 'inline' || ($tocLayout === 'aside' && $hasRight)) && !empty($tocItems));
 $hasRightCol = $hasRight || $hasAsideToc;
 
+// Resolve breadcrumbs before any HTML output because DokuWiki's breadcrumbs() may lazily open the session
+$youAreHere = $tpl->getYouAreHereItems();
+$trace = $tpl->getTraceItems();
+
 $gridClasses = ['dw-layout-grid'];
 if ($hasLeft) {
     $gridClasses[] = 'has-left';
