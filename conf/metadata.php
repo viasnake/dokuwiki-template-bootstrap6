@@ -26,6 +26,7 @@ $meta['navbarPage']            = ['string'];
 $meta['searchStyle']           = ['multichoice', '_choices' => ['dialog', 'inline', 'none']];
 $meta['showSearchForm']        = ['multichoice', '_choices' => ['always', 'logged', 'never']];
 $meta['showSiteTools']         = ['multichoice', '_choices' => ['always', 'logged', 'never']];
+$meta['showNavbarEditAction']  = ['onoff'];
 $meta['homePageURL']           = ['string'];
 $meta['hideLoginLink']         = ['onoff'];
 

@@ -682,6 +682,31 @@ final class Template
     }
 
     /**
+     * Split page menu items into the primary action (edit/create/show/source) and secondary items.
+     *
+     * @return array{primary: ?AbstractItem, secondary: AbstractItem[]}
+     */
+    public function getSplitPageMenuItems(): array
+    {
+        $primary = null;
+        $secondary = [];
+        foreach ($this->getPageMenuItems() as $item) {
+            $type = $item->getType();
+            if ($primary === null && in_array($type, ['edit', 'create', 'show', 'source'], true)) {
+                $primary = $item;
+            } elseif ($type !== 'top') {
+                $secondary[] = $item;
+            }
+        }
+        return ['primary' => $primary, 'secondary' => $secondary];
+    }
+
+    public function getPrimaryPageMenuItem(): ?AbstractItem
+    {
+        return $this->getSplitPageMenuItems()['primary'];
+    }
+
+    /**
      * @return AbstractItem[]
      */
     public function getUserMenuItems(): array

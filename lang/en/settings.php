@@ -96,6 +96,7 @@ $lang['showSiteTools']              = 'Who sees the Site Tools menu in the heade
 $lang['showSiteTools_o_always']     = 'Everyone';
 $lang['showSiteTools_o_logged']     = 'Logged-in users only';
 $lang['showSiteTools_o_never']      = 'Hidden';
+$lang['showNavbarEditAction']       = 'Show the primary page action (Edit / Show page) button in the top navigation bar';
 
 $lang['homePageURL']                = 'Custom URL for the brand / home link (leave empty for wiki start page)';
 $lang['hideLoginLink']              = 'Hide the login link in the header when logged out';

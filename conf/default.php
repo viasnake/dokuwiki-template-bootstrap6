@@ -26,6 +26,7 @@ $conf['navbarPage']            = 'navbar';
 $conf['searchStyle']           = 'dialog';
 $conf['showSearchForm']        = 'always';
 $conf['showSiteTools']         = 'always';
+$conf['showNavbarEditAction']  = 0;
 $conf['homePageURL']           = '';
 $conf['hideLoginLink']         = 0;
 

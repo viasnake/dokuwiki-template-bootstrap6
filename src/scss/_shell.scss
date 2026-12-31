@@ -504,6 +504,12 @@
         width: auto;
       }
 
+      .navbar-nav {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+
       .dw-search-trigger {
         width: 13.5rem;
       }
