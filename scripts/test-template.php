@@ -216,6 +216,7 @@ $httpCases = [
     ['brandLogoMode=image media & missing guard', 'id=start&_bs6_logomode=image&_bs6_logoimg=' . rawurlencode(':wiki:missing.webp'), ['id="dw__title"'], ['class="dw-brand-mark"', 'id="dw__logo"']],
     ['brandLogoMode=image rejects javascript URL', 'id=start&_bs6_logomode=image&_bs6_logoimg=' . rawurlencode('javascript:alert(1)'), ['id="dw__title"'], ['id="dw__logo"', 'javascript:alert']],
     ['core action: login', 'id=start&do=login', ['id="dw__login"'], []],
+    ['core action: admin (logged out, no session crash)', 'id=start&do=admin', ['id="dw__main"'], ['RuntimeException', 'The session cannot start']],
     ['core action: edit', 'id=guide:components&do=edit', ['id="dw__editform"'], []],
     ['core action: index', 'id=start&do=index', ['id="index__tree"'], []],
     ['core action: recent', 'id=start&do=recent', ['dw-workspace-wide'], []],

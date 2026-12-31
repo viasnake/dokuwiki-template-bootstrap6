@@ -7,6 +7,7 @@
   .ui-dialog,
   #link__wiz {
     // Unified modern styling for ALL raw DokuWiki form controls (core + plugins + admin)
+    input:not([type]),
     input[type="text"],
     input[type="password"],
     input[type="email"],
