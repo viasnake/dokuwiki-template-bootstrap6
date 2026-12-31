@@ -39,6 +39,7 @@ $conf['sidebarStyle']          = 'rail';
 $conf['rightSidebar']          = 'rightsidebar';
 $conf['sidebarSticky']         = 1;
 $conf['tocLayout']             = 'aside';
+$conf['tocCollapsible']        = 0;
 
 // Content & Page Tools
 $conf['pageToolsStyle']        = 'compact';

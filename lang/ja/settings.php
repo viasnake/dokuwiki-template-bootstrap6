@@ -135,6 +135,7 @@ $lang['tocLayout']                  = '目次（TOC）のレイアウト';
 $lang['tocLayout_o_aside']          = '右カラム追従';
 $lang['tocLayout_o_inline']         = '本文先頭アコーディオン';
 $lang['tocLayout_o_none']           = '非表示';
+$lang['tocCollapsible']             = 'デスクトップ表示時に右側目次の折りたたみ（非表示／再表示）を許可';
 
 $lang['_content']                   = '記事・ページツール';
 $lang['pageToolsStyle']             = 'ページアクション表示形式';

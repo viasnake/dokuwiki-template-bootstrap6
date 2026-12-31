@@ -135,6 +135,7 @@ $lang['tocLayout']                  = 'Table of Contents layout';
 $lang['tocLayout_o_aside']          = 'Right Sticky Rail';
 $lang['tocLayout_o_inline']         = 'Inline Collapsible Card';
 $lang['tocLayout_o_none']           = 'Hidden';
+$lang['tocCollapsible']             = 'Allow visitors to hide and restore the right-side Table of Contents on desktop';
 
 $lang['_content']                   = 'Content & Page Tools';
 $lang['pageToolsStyle']             = 'Page action bar layout';

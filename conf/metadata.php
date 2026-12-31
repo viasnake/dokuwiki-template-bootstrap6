@@ -39,6 +39,7 @@ $meta['sidebarStyle']          = ['multichoice', '_choices' => ['rail', 'minimal
 $meta['rightSidebar']          = ['string'];
 $meta['sidebarSticky']         = ['onoff'];
 $meta['tocLayout']             = ['multichoice', '_choices' => ['aside', 'inline', 'none']];
+$meta['tocCollapsible']        = ['onoff'];
 
 // Content & Page Tools
 $meta['pageToolsStyle']        = ['multichoice', '_choices' => ['compact', 'toolbar', 'none']];
