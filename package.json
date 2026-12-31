@@ -1,6 +1,6 @@
 {
   "name": "dokuwiki-template-bootstrap6",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "description": "Modern Bootstrap 6 template for DokuWiki",

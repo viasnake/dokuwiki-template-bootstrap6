@@ -1,7 +1,7 @@
 base     bootstrap6
 author   viasnake
 email    admin@viasnake.com
-date     2026-12-29
+date     2026-12-31
 name     Bootstrap 6 Template
 desc     Bootstrap 6 template for DokuWiki.
 url      https://www.dokuwiki.org/template:bootstrap6
