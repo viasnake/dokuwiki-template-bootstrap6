@@ -20,6 +20,7 @@ global $conf, $lang, $ID, $ACT;
 $tpl = bs6_tpl();
 $hasLeft = $tpl->hasLeftSidebar();
 $hasRight = $tpl->hasRightSidebar();
+$tocCollapsible = $tpl->getBool('tocCollapsible', false);
 $tocLayout = $tpl->getChoice('tocLayout', ['aside', 'inline', 'none'], 'aside');
 $surfaceClass = 'dw-surface-' . $tpl->getContentSurface();
 $isWideWorkspace = in_array((string) $ACT, ['admin', 'edit', 'preview', 'draft', 'recover', 'conflict', 'locked', 'diff', 'revisions', 'recent', 'media', 'search'], true);
@@ -141,6 +142,20 @@ if ($hasRightCol) {
                 ?>
             <?php endif; ?>
         </div>
+
+        <?php if ($tocCollapsible && $hasAsideToc): ?>
+            <button
+                type="button"
+                class="dw-edge-restore-btn dw-edge-restore-toc print:d-none"
+                data-dw-toc-toggle
+                aria-controls="dw__toc"
+                aria-expanded="false"
+                aria-label="<?php echo hsc($tpl->lang('toc_show')); ?>"
+                title="<?php echo hsc($tpl->lang('toc_show')); ?>"
+            >
+                <?php echo bs6_icon('chevron-left'); ?>
+            </button>
+        <?php endif; ?>
     </main>
 
     <?php require __DIR__ . '/tpl/footer.php'; ?>

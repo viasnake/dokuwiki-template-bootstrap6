@@ -21,16 +21,9 @@ if ($style === 'none' && !$showIcons) {
 
 $pageItems = $style !== 'none' ? $tpl->getPageMenuItems() : [];
 // Filter out redundant 'top' item in compact header (we have floating back-to-top)
-$primaryItem = null;
-$secondaryItems = [];
-foreach ($pageItems as $item) {
-    $type = $item->getType();
-    if ($primaryItem === null && in_array($type, ['edit', 'create', 'show', 'source'], true)) {
-        $primaryItem = $item;
-    } elseif ($type !== 'top') {
-        $secondaryItems[] = $item;
-    }
-}
+$splitItems = $style === 'compact' ? $tpl->getSplitPageMenuItems() : ['primary' => null, 'secondary' => []];
+$primaryItem = $splitItems['primary'];
+$secondaryItems = $splitItems['secondary'];
 ?>
 <nav id="dw__pagetools" class="ms-auto print:d-none" aria-label="<?php echo hsc($tpl->lang('page_tools')); ?>">
     <?php if ($style === 'compact'): ?>

@@ -163,4 +163,181 @@
     width: 1rem;
     height: 1rem;
   }
+
+  // Modernized dark-mode-adaptive action icon buttons in Media Popup (magnifier / mediamanager / trash)
+  #media__content {
+    a:has(> img[src$="magnifier.png"]),
+    a:has(> img[src$="mediamanager.png"]),
+    a:has(> img[src$="trash.png"]) {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      margin-inline-start: 0.25rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-3);
+      background-color: var(--bs-bg-body);
+      color: var(--bs-fg-2);
+      text-decoration: none;
+      vertical-align: middle;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+
+      &:hover,
+      &:focus-visible {
+        border-color: var(--bs-primary-border);
+        background-color: var(--bs-primary-bg-subtle);
+        color: var(--bs-primary-fg);
+      }
+
+      > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        margin: 0;
+        cursor: pointer;
+      }
+
+      &::before {
+        content: "";
+        display: block;
+        width: 0.9rem;
+        height: 0.9rem;
+        background-color: currentcolor;
+        mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: contain;
+        pointer-events: none;
+      }
+    }
+
+    // Bootstrap Icons: zoom-in (replaces magnifier.png)
+    a:has(> img[src$="magnifier.png"])::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill-rule='evenodd' d='M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11M13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0'/%3e%3cpath d='M10.344 11.742q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1 6.5 6.5 0 0 1-1.398 1.4z'/%3e%3cpath fill-rule='evenodd' d='M6.5 3a.5.5 0 0 1 .5.5V6h2.5a.5.5 0 0 1 0 1H7v2.5a.5.5 0 0 1-1 0V7H3.5a.5.5 0 0 1 0-1H6V3.5a.5.5 0 0 1 .5-.5'/%3e%3c/svg%3e");
+    }
+
+    // Bootstrap Icons: box-arrow-up-right (replaces mediamanager.png)
+    a:has(> img[src$="mediamanager.png"])::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill-rule='evenodd' d='M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5'/%3e%3cpath fill-rule='evenodd' d='M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z'/%3e%3c/svg%3e");
+    }
+
+    // Bootstrap Icons: trash (replaces trash.png)
+    a:has(> img[src$="trash.png"]) {
+      &:hover,
+      &:focus-visible {
+        border-color: var(--bs-danger-border);
+        background-color: var(--bs-danger-bg-subtle);
+        color: var(--bs-danger-fg);
+      }
+
+      &::before {
+        mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z'/%3e%3cpath d='M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z'/%3e%3c/svg%3e");
+      }
+    }
+  }
+
+  // Modernized dark-mode-adaptive vector icons & crisp size labels in Media Option Wizard (#media__popup_content)
+  #media__popup_content {
+    button.button {
+      position: relative;
+
+      > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        margin: 0;
+        pointer-events: none;
+      }
+
+      &::before {
+        content: "";
+        display: block;
+        width: 0.95rem;
+        height: 0.95rem;
+        background-color: currentcolor;
+        mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: contain;
+        pointer-events: none;
+      }
+
+      &.selected,
+      &.ui-state-active {
+        color: var(--bs-primary-fg);
+      }
+    }
+
+    // Link target icons (file-earmark-image, box-arrow-up-right, image, link-45deg)
+    #media__linkbtn1::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M6.502 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3'/%3e%3cpath d='M14 14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zM4 1a1 1 0 0 0-1 1v10l2.224-2.224a.5.5 0 0 1 .61-.075L8 11l2.157-3.02a.5.5 0 0 1 .76-.063L13 10V4.5h-2A1.5 1.5 0 0 1 9.5 3V1z'/%3e%3c/svg%3e");
+    }
+
+    #media__linkbtn2::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill-rule='evenodd' d='M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5'/%3e%3cpath fill-rule='evenodd' d='M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z'/%3e%3c/svg%3e");
+    }
+
+    #media__linkbtn3::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0'/%3e%3cpath d='M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z'/%3e%3c/svg%3e");
+    }
+
+    #media__linkbtn4::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1 1 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4 4 0 0 1-.128-1.287z'/%3e%3cpath d='M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243z'/%3e%3c/svg%3e");
+    }
+
+    // Alignment icons (justify, align-start, align-center, align-end)
+    #media__alignbtn1::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill-rule='evenodd' d='M2 12.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5'/%3e%3c/svg%3e");
+    }
+
+    #media__alignbtn2::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill-rule='evenodd' d='M1.5 1a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-1 0v-13a.5.5 0 0 1 .5-.5'/%3e%3cpath d='M3 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'/%3e%3c/svg%3e");
+    }
+
+    #media__alignbtn3::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M8 1a.5.5 0 0 1 .5.5V6h-1V1.5A.5.5 0 0 1 8 1m0 14a.5.5 0 0 1-.5-.5V10h1v4.5a.5.5 0 0 1-.5.5M2 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z'/%3e%3c/svg%3e");
+    }
+
+    #media__alignbtn4::before {
+      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill-rule='evenodd' d='M14.5 1a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 1 0v-13a.5.5 0 0 0-.5-.5'/%3e%3cpath d='M13 7a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1z'/%3e%3c/svg%3e");
+    }
+
+    // Crisp typographic size badges (replaces pixelated S / M / L / O PNGs)
+    #media__sizebtn1,
+    #media__sizebtn2,
+    #media__sizebtn3,
+    #media__sizebtn4 {
+      &::before {
+        width: auto;
+        height: auto;
+        background: none;
+        mask: none;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.02em;
+      }
+    }
+
+    #media__sizebtn1::before { content: "S"; }
+    #media__sizebtn2::before { content: "M"; }
+    #media__sizebtn3::before { content: "L"; }
+    #media__sizebtn4::before { content: "O"; }
+  }
+
+  // Modernized loading spinner replacing legacy throbber.gif
+  img[src$="throbber.gif"] {
+    content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3e%3c/svg%3e");
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid var(--bs-border-body);
+    border-top-color: var(--bs-primary-base);
+    border-radius: 50%;
+    animation: dw-spin 0.75s linear infinite;
+  }
 }

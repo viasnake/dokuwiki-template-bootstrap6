@@ -45,6 +45,16 @@ $lang = [];
 require $root . '/lang/ja/settings.php';
 $langJa = $lang;
 
+$lang = [];
+require $root . '/lang/en/lang.php';
+$uiEn = $lang;
+
+$lang = [];
+require $root . '/lang/ja/lang.php';
+$uiJa = $lang;
+
+check(array_keys($uiEn) === array_keys($uiJa), 'lang/en/lang.php and lang/ja/lang.php keys match');
+
 check(count($defaults) > 0, 'conf/default.php defines settings');
 check(array_keys($defaults) === array_keys($meta), 'conf/default.php and conf/metadata.php keys match in order');
 
@@ -70,7 +80,7 @@ check(is_file($cssPath), 'assets/dist/bootstrap6.css exists');
 check(is_file($jsPath), 'assets/dist/bootstrap6.bundle.js exists');
 
 $css = is_file($cssPath) ? (string) file_get_contents($cssPath) : '';
-foreach (['@layer', 'light-dark(', 'oklch('] as $feature) {
+foreach (['@layer', 'light-dark(', 'oklch(', '.qq-upload-button', 'ul.thumbs', 'ul.rows', '#link__wiz_result', '#media__popup_content', 'insitu-footnote', 'data-dw-toc-hidden'] as $feature) {
     check(str_contains($css, $feature), "Compiled CSS contains '{$feature}'");
 }
 
@@ -191,7 +201,8 @@ if ($pingStatus !== 200) {
 }
 
 $httpCases = [
-    ['default modern + left rail + aside TOC', 'id=start', ['data-bs6-preset="modern"', 'id="dokuwiki__aside"', 'id="dw__toc"', 'data-dw-copy-url="' . $baseUrl . '/feed.php"'], ['id="dokuwiki__rightaside"', 'href="' . $baseUrl . '/feed.php" class="menu-item']],
+    ['default modern + left rail + aside TOC', 'id=start', ['data-bs6-preset="modern"', 'id="dokuwiki__aside"', 'id="dw__toc"', 'data-dw-copy-url="' . $baseUrl . '/feed.php"'], ['id="dokuwiki__rightaside"', 'data-dw-toc-toggle', 'dw-edge-restore-toc', 'dw-nav-page-action', 'href="' . $baseUrl . '/feed.php" class="menu-item']],
+    ['tocCollapsible=1 and showNavbarEditAction=1 enable controls', 'id=start&_bs6_toccol=1&_bs6_navedit=1', ['id="dw__toc"', 'data-dw-toc-toggle', 'dw-edge-restore-toc', 'dw-nav-page-action'], []],
     ['classic + clean orthogonality', 'id=start&_bs6_preset=classic&_bs6_surface=clean', ['data-bs6-preset="classic"', 'dw-surface-clean'], ['data-bs6-surface="card"']],
     ['flatly + surface dark navbar', 'id=start&_bs6_preset=flatly&_bs6_navbar=surface', ['data-dw-navbar-style="surface" data-bs-theme="dark"'], []],
     ['flatly + transparent navbar stays light', 'id=start&_bs6_preset=flatly&_bs6_navbar=transparent', ['data-dw-navbar-style="transparent"'], ['data-dw-navbar-style="transparent" data-bs-theme="dark"']],
@@ -229,6 +240,15 @@ check(substr_count($bothHtml, 'class="dw-sidebar-body"') === 2 && str_contains($
 
 [, $cookieHtml] = fetchUrl($baseUrl . '/doku.php?id=start&_bs6_mode=auto', ['Cookie: dw_bs6_theme=light']);
 check(str_contains($cookieHtml, 'data-bs-theme="light"') && str_contains($cookieHtml, 'color-scheme:light;'), 'SSR theme cookie applies light color-scheme from byte zero');
+
+// Secondary entrypoints: detail.php and mediamanager.php
+[$detailStatus, $detailHtml] = fetchUrl($baseUrl . '/lib/exe/detail.php?id=start&media=wiki:test-logo.svg');
+check($detailStatus === 200 && !preg_match('/(Fatal error|Parse error|Warning:|Notice:|Deprecated:)\s+.*in\s+\//i', $detailHtml), '[detail.php] HTTP 200 with no PHP errors');
+check(str_contains($detailHtml, 'dw-detail-preview') && str_contains($detailHtml, 'dw-detail-meta') && str_contains($detailHtml, 'flex-row'), '[detail.php] renders responsive preview, meta, and horizontal card header');
+
+[$mmStatus, $mmHtml] = fetchUrl($baseUrl . '/lib/exe/mediamanager.php?ns=wiki&edid=wiki__text');
+check($mmStatus === 200 && !preg_match('/(Fatal error|Parse error|Warning:|Notice:|Deprecated:)\s+.*in\s+\//i', $mmHtml), '[mediamanager.php] HTTP 200 with no PHP errors');
+check(str_contains($mmHtml, 'id="media__manager"') && str_contains($mmHtml, 'id="media__tree"'), '[mediamanager.php] renders popup container and namespace tree');
 
 echo "Passed: {$passes}, Failed: " . count($failures) . "\n";
 exit(count($failures) === 0 ? 0 : 1);

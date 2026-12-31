@@ -10,7 +10,7 @@ if (!defined('DOKU_INC')) {
     die();
 }
 
-global $conf, $lang, $ID, $QUERY, $INFO;
+global $conf, $lang, $ID, $QUERY, $INFO, $ACT;
 
 $tpl = bs6_tpl();
 $brandLogoMode = $tpl->getBrandLogoMode();
@@ -18,6 +18,7 @@ $logoUrl = $tpl->getBrandLogoUrl();
 $navbarPage = $tpl->getNavbarPage();
 $siteItems = $tpl->shouldShow('showSiteTools') ? $tpl->getSiteMenuItems() : [];
 $userItems = $tpl->getUserMenuItems();
+$primaryPageItem = (!empty($ACT) && $tpl->getBool('showNavbarEditAction', false) && $tpl->getPageToolsStyle() !== 'none') ? $tpl->getPrimaryPageMenuItem() : null;
 $hasMobileSidebar = $tpl->getPrimaryMobileSidebarSide() !== null;
 $searchStyle = $tpl->getSearchStyle();
 $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
@@ -143,7 +144,22 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                             </form>
                         <?php endif; ?>
 
-                        <ul class="nav navbar-nav align-items-stretch lg:align-items-center gap-1">
+                        <ul class="nav navbar-nav flex-column lg:flex-row align-items-stretch lg:align-items-center gap-1">
+                            <?php if ($primaryPageItem !== null): ?>
+                                <?php
+                                    $primaryNavAttrs = $primaryPageItem->getLinkAttributes('nav-link w-100 justify-content-start lg:justify-content-center dw-nav-page-action dw-action-');
+                                    unset($primaryNavAttrs['accesskey']);
+                                ?>
+                                <li class="nav-item">
+                                    <a <?php echo buildAttributes($primaryNavAttrs); ?>>
+                                        <span class="d-inline-flex align-items-center gap-2">
+                                            <?php echo \viasnake\dokuwiki\template\bootstrap6\Icons::forMenuItem($primaryPageItem); ?>
+                                            <span class="lg:d-none"><?php echo hsc($primaryPageItem->getLabel()); ?></span>
+                                        </span>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+
                             <?php if (!empty($siteItems)): ?>
                                 <li class="nav-item">
                                     <button

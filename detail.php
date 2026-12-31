@@ -42,10 +42,10 @@ $tpl = bs6_tpl();
             <div class="alert theme-danger"><?php echo hsc($ERROR); ?></div>
         <?php else: ?>
             <div class="card">
-                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <h1 class="h5 mb-0">
-                        <?php echo bs6_icon('image', 'me-2'); ?>
-                        <?php echo hsc(tpl_img_getTag('IPTC.Headline', $IMG)); ?>
+                <div class="card-header d-flex flex-row align-items-center justify-content-between flex-wrap gap-2">
+                    <h1 class="h5 mb-0 d-inline-flex align-items-center gap-2">
+                        <?php echo bs6_icon('image'); ?>
+                        <span><?php echo hsc(tpl_img_getTag('IPTC.Headline', $IMG)); ?></span>
                     </h1>
                     <a href="<?php echo wl($ID); ?>" class="btn-outline theme-secondary btn-sm text-decoration-none d-inline-flex align-items-center gap-1">
                         <?php echo bs6_icon('arrow-left'); ?>
@@ -53,14 +53,14 @@ $tpl = bs6_tpl();
                     </a>
                 </div>
                 <div class="card-body">
-                    <div class="row g-4">
+                    <div class="row g-4 align-items-start">
                         <div class="col-12 lg:col-8 text-center">
-                            <div class="p-3 bg-1 rounded-5 border">
+                            <div class="dw-detail-preview p-3 bg-1 rounded-5 border">
                                 <?php tpl_img(900, 700); ?>
                             </div>
                         </div>
                         <div class="col-12 lg:col-4">
-                            <div class="small">
+                            <div class="dw-detail-meta">
                                 <?php tpl_img_meta(); ?>
                             </div>
                         </div>

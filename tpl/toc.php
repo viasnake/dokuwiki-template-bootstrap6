@@ -43,11 +43,27 @@ $bodyClass = 'dw-toc-inline-body' . ($itemCount >= 6 ? ' is-multicolumn' : '');
     </details>
 </div>
 <?php else: ?>
+<?php $tocCollapsible = $tpl->getBool('tocCollapsible', false); ?>
 <aside id="dw__toc" class="d-none lg:d-block print:d-none" aria-label="<?php echo hsc($tpl->lang('toc_title')); ?>">
     <div class="dw-toc-sticky">
-        <div class="dw-toc-title d-flex align-items-center gap-2">
-            <?php echo bs6_icon('list-ul'); ?>
-            <span><?php echo hsc($tpl->lang('toc_title')); ?></span>
+        <div class="dw-toc-header d-flex align-items-center justify-content-between gap-2">
+            <div class="dw-toc-title d-flex align-items-center gap-2">
+                <?php echo bs6_icon('list-ul'); ?>
+                <span><?php echo hsc($tpl->lang('toc_title')); ?></span>
+            </div>
+            <?php if ($tocCollapsible): ?>
+                <button
+                    type="button"
+                    class="dw-panel-toggle-btn"
+                    data-dw-toc-toggle
+                    aria-controls="dw__toc"
+                    aria-expanded="true"
+                    aria-label="<?php echo hsc($tpl->lang('toc_hide')); ?>"
+                    title="<?php echo hsc($tpl->lang('toc_hide')); ?>"
+                >
+                    <?php echo bs6_icon('chevron-right'); ?>
+                </button>
+            <?php endif; ?>
         </div>
         <nav class="dw-toc-nav">
             <?php echo $tocHtml; ?>

@@ -17,6 +17,7 @@ if (!defined('DOKU_INC')) {
 
 $tpl = bs6_tpl();
 $switcherEnabled = $tpl->getBool('showColorModeSwitcher', true);
+$tocCollapsible = $tpl->getBool('tocCollapsible', false);
 $effectiveColorMode = $tpl->getEffectiveColorMode();
 $hasThemeCookie = $switcherEnabled && isset($_COOKIE['dw_bs6_theme']) && in_array((string) $_COOKIE['dw_bs6_theme'], ['auto', 'light', 'dark'], true);
 ?>
@@ -58,5 +59,10 @@ $hasThemeCookie = $switcherEnabled && isset($_COOKIE['dw_bs6_theme']) && in_arra
     document.head.appendChild(meta);
   }
   meta.setAttribute('content', resolved);
+  try {
+    if (<?php echo $tocCollapsible ? 'true' : 'false'; ?> && localStorage.getItem('dw-bs6-toc-hidden') === '1') {
+      root.setAttribute('data-dw-toc-hidden', '1');
+    }
+  } catch {}
 })();
 </script>

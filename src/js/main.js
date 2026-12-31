@@ -558,10 +558,56 @@ function initMobileSidebarDrawer() {
   mq.addEventListener('change', (e) => sync(e.matches));
 }
 
+function initTocToggle() {
+  const root = document.documentElement;
+  const storageKey = 'dw-bs6-toc-hidden';
+  const attr = 'data-dw-toc-hidden';
+
+  const syncButtons = () => {
+    const hidden = root.getAttribute(attr) === '1';
+    document.querySelectorAll('[data-dw-toc-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-expanded', String(!hidden));
+    });
+  };
+
+  syncButtons();
+
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target || !target.closest('[data-dw-toc-toggle]')) return;
+
+    const nextHidden = root.getAttribute(attr) !== '1';
+    if (nextHidden) {
+      root.setAttribute(attr, '1');
+    } else {
+      root.removeAttribute(attr);
+    }
+    try {
+      if (nextHidden) {
+        window.localStorage.setItem(storageKey, '1');
+      } else {
+        window.localStorage.removeItem(storageKey);
+      }
+    } catch {
+      // Storage may be unavailable
+    }
+    syncButtons();
+    if (!nextHidden) {
+      const spy = ScrollSpy.getInstance(document.body);
+      if (spy) {
+        spy.refresh();
+      } else {
+        initScrollSpy();
+      }
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initColorModeSwitcher();
   initNavbarHeightSync();
   initMobileSidebarDrawer();
+  initTocToggle();
   initCommandSearchDialog();
   initSearchFilters();
   initModernToolbarIcons();

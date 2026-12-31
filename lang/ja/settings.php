@@ -96,6 +96,7 @@ $lang['showSiteTools']              = 'サイトツールメニューの表示�
 $lang['showSiteTools_o_always']     = '常に表示';
 $lang['showSiteTools_o_logged']     = 'ログインユーザーのみ';
 $lang['showSiteTools_o_never']      = '非表示';
+$lang['showNavbarEditAction']       = 'ヘッダーのサイトツール横にプライマリページ操作（編集／ページ表示）ボタンを表示';
 
 $lang['homePageURL']                = 'ロゴ／サイトタイトルのカスタムリンク先 URL（空欄時は Wiki トップ）';
 $lang['hideLoginLink']              = '未ログイン時のログインボタンを非表示にする';
@@ -134,6 +135,7 @@ $lang['tocLayout']                  = '目次（TOC）のレイアウト';
 $lang['tocLayout_o_aside']          = '右カラム追従';
 $lang['tocLayout_o_inline']         = '本文先頭アコーディオン';
 $lang['tocLayout_o_none']           = '非表示';
+$lang['tocCollapsible']             = 'デスクトップ表示時に右側目次の折りたたみ（非表示／再表示）を許可';
 
 $lang['_content']                   = '記事・ページツール';
 $lang['pageToolsStyle']             = 'ページアクション表示形式';

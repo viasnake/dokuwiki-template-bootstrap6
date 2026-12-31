@@ -26,6 +26,7 @@ $meta['navbarPage']            = ['string'];
 $meta['searchStyle']           = ['multichoice', '_choices' => ['dialog', 'inline', 'none']];
 $meta['showSearchForm']        = ['multichoice', '_choices' => ['always', 'logged', 'never']];
 $meta['showSiteTools']         = ['multichoice', '_choices' => ['always', 'logged', 'never']];
+$meta['showNavbarEditAction']  = ['onoff'];
 $meta['homePageURL']           = ['string'];
 $meta['hideLoginLink']         = ['onoff'];
 
@@ -38,6 +39,7 @@ $meta['sidebarStyle']          = ['multichoice', '_choices' => ['rail', 'minimal
 $meta['rightSidebar']          = ['string'];
 $meta['sidebarSticky']         = ['onoff'];
 $meta['tocLayout']             = ['multichoice', '_choices' => ['aside', 'inline', 'none']];
+$meta['tocCollapsible']        = ['onoff'];
 
 // Content & Page Tools
 $meta['pageToolsStyle']        = ['multichoice', '_choices' => ['compact', 'toolbar', 'none']];
