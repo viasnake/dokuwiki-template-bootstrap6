@@ -1285,6 +1285,14 @@
       gap: 0.4rem;
       flex-shrink: 0;
     }
+  }
+
+  // Reserve clearance on the trailing edge of footer badges so the fixed back-to-top button never overlaps them
+  body:has(#dw__back_to_top) #dokuwiki__footer .dw-footer-badges {
+    padding-inline-end: 3.5rem;
+  }
+
+  #dokuwiki__footer {
 
     .dw-footer-powered {
       font-size: 0.75rem;
