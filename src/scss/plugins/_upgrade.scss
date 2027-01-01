@@ -1,0 +1,238 @@
+// ============================================================================
+// Upgrade Plugin (https://www.dokuwiki.org/plugin:upgrade)
+// ============================================================================
+
+.tpl_bootstrap6 {
+  // Log terminal card
+  #plugin__upgrade {
+    margin: 1rem 0 1.25rem;
+    height: auto;
+    min-height: 10rem;
+    max-height: 24rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--bs-border-subtle);
+    border-radius: var(--bs-radius-6);
+    background-color: var(--dw-card-bg);
+    color: var(--bs-fg-body);
+    box-shadow: var(--dw-card-shadow);
+    overflow-y: auto;
+    scrollbar-width: thin;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    .log-error,
+    .log-warning,
+    .log-notice {
+      font-family: var(--dw-font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      padding: 0.25rem 0.5rem;
+      margin-bottom: 0.25rem;
+      border-radius: var(--bs-radius-3);
+    }
+
+    .log-error {
+      background-color: var(--bs-danger-bg-subtle);
+      color: var(--bs-danger-fg-emphasis);
+
+      &::before {
+        color: var(--bs-danger-fg);
+      }
+    }
+
+    .log-warning {
+      background-color: var(--bs-warning-bg-subtle);
+      color: var(--bs-warning-fg-emphasis);
+
+      &::before {
+        color: var(--bs-warning-fg);
+      }
+    }
+
+    .log-notice {
+      color: var(--bs-fg-2);
+
+      &::before {
+        color: var(--bs-fg-3);
+      }
+    }
+  }
+
+  // Careful warning banner
+  #plugin__upgrade_careful {
+    float: none;
+    text-align: start;
+    margin: 0 0 0.875rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--bs-danger-border);
+    border-radius: var(--bs-radius-5);
+    background-color: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger-fg-emphasis);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  // Action bar (Continue / Abort)
+  #plugin__upgrade_form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    overflow: visible;
+    margin: 0 0 1.5rem;
+    font-size: 1rem;
+
+    button {
+      float: none;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 2.35rem;
+      padding: 0.45rem 1.15rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.35;
+      border-radius: var(--bs-radius-4);
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, filter 0.14s ease;
+
+      &.continue {
+        background-color: var(--bs-primary-bg);
+        border: 1px solid transparent;
+        color: var(--bs-primary-contrast);
+
+        &:hover {
+          filter: brightness(1.08);
+        }
+
+        &.careful {
+          opacity: 1;
+          background-color: var(--bs-danger-bg);
+          color: var(--bs-danger-contrast);
+        }
+      }
+
+      &.abort {
+        background-color: var(--bs-bg-body);
+        border: 1px solid var(--bs-border-body);
+        color: var(--bs-fg-body);
+
+        &:hover {
+          background-color: var(--bs-bg-2);
+          border-color: var(--bs-border-emphasized);
+        }
+      }
+    }
+  }
+
+  // Modern 5-step horizontal stepper (replaces legacy floated bar + oval circles)
+  #plugin__upgrade_meter {
+    height: auto;
+    margin: 1.25rem 0 0.5rem;
+
+    ol {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+      height: auto;
+      padding: 1rem 1.25rem;
+      margin: 0;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-6);
+      background-color: var(--bs-bg-1);
+      list-style: none;
+
+      @media (max-width: 575.98px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+
+      li {
+        float: none;
+        width: auto;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.45rem;
+        text-align: center;
+        background: transparent;
+        border-radius: 0;
+        position: relative;
+
+        // Subtle connecting rail between steps on desktop
+        &:not(:last-child)::after {
+          content: "";
+          position: absolute;
+          top: 1rem;
+          inset-inline-start: calc(50% + 1.25rem);
+          width: calc(100% - 2rem);
+          height: 2px;
+          background-color: var(--bs-border-subtle);
+          z-index: 1;
+
+          @media (max-width: 575.98px) {
+            display: none;
+          }
+        }
+
+        span {
+          right: auto;
+        }
+
+        .step {
+          position: relative;
+          top: auto;
+          right: auto;
+          z-index: 2;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 2rem;
+          height: 2rem;
+          padding: 0;
+          border: 2px solid var(--bs-border-body);
+          border-radius: var(--bs-radius-pill);
+          background-color: var(--dw-card-bg);
+          color: var(--bs-fg-3);
+          font-size: 0.8125rem;
+          font-weight: 700;
+          line-height: 1;
+        }
+
+        .stage {
+          font-size: 0.78125rem;
+          font-weight: 500;
+          color: var(--bs-fg-3);
+          line-height: 1.3;
+        }
+
+        &.active {
+          height: auto;
+          background: transparent;
+
+          &::after {
+            background-color: var(--bs-primary-base);
+          }
+
+          span.step {
+            border-color: var(--bs-primary-bg);
+            background-color: var(--bs-primary-bg);
+            color: var(--bs-primary-contrast);
+          }
+
+          span.stage {
+            color: var(--bs-fg-body);
+            font-weight: 600;
+          }
+        }
+      }
+    }
+  }
+}
