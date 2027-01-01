@@ -71,8 +71,9 @@ if (!empty($_GET)) {
             '_bs6_toccol'   => ['tocCollapsible', ['0', '1']],
             '_bs6_navedit'  => ['showNavbarEditAction', ['0', '1']],
             '_bs6_addnp'    => ['showAddNewPage', ['always', 'logged', 'never']],
-            '_bs6_tools'    => ['pageToolsStyle', ['compact', 'toolbar', 'none']],
-            '_bs6_footer'   => ['footerLayout', ['detailed', 'minimal', 'none']],
+            '_bs6_tools'     => ['pageToolsStyle', ['compact', 'toolbar', 'none']],
+            '_bs6_showtools' => ['showPageTools', ['always', 'logged', 'never']],
+            '_bs6_footer'    => ['footerLayout', ['detailed', 'minimal', 'none']],
         ];
         foreach ($map as $p => [$k, $allowed]) {
             if (isset($_GET[$p]) && in_array((string) $_GET[$p], $allowed, true)) {

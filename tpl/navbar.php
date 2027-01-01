@@ -18,7 +18,7 @@ $logoUrl = $tpl->getBrandLogoUrl();
 $navbarPage = $tpl->getNavbarPage();
 $siteItems = $tpl->shouldShow('showSiteTools') ? $tpl->getSiteMenuItems() : [];
 $userItems = $tpl->getUserMenuItems();
-$primaryPageItem = (!empty($ACT) && $tpl->getBool('showNavbarEditAction', false) && $tpl->getPageToolsStyle() !== 'none') ? $tpl->getPrimaryPageMenuItem() : null;
+$primaryPageItem = (!empty($ACT) && $tpl->getBool('showNavbarEditAction', false) && $tpl->shouldShow('showPageTools')) ? $tpl->getPrimaryPageMenuItem() : null;
 $addNewPageHtml = $tpl->canShowAddNewPage() ? $tpl->renderAddNewPageForm() : '';
 $hasMobileSidebar = $tpl->getPrimaryMobileSidebarSide() !== null;
 $searchStyle = $tpl->getSearchStyle();
