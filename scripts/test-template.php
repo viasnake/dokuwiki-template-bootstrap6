@@ -102,6 +102,14 @@ foreach ([
     '.prosemirror-menubar-fixed',
     '.plugin_prosemirror_linkform',
     'image-properties',
+    '#plugin__upgrade_meter',
+    '.wrap_info',
+    'div.plugin-gallery',
+    '.sl-overlay',
+    '#edittable__editor',
+    '.htContextMenu',
+    '.indexmenu_js2',
+    '.indexmenu_nojs',
 ] as $feature) {
     check(str_contains($css, $feature), "Compiled CSS contains '{$feature}'");
 }
