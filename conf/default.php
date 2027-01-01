@@ -39,6 +39,7 @@ $conf['sidebarPosition']       = 'left';
 $conf['sidebarStyle']          = 'rail';
 $conf['rightSidebar']          = 'rightsidebar';
 $conf['sidebarSticky']         = 1;
+$conf['sidebarCollapsible']    = 0;
 $conf['tocLayout']             = 'aside';
 $conf['tocCollapsible']        = 0;
 

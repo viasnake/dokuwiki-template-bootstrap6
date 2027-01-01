@@ -8,6 +8,8 @@
 $lang['menu']                 = 'メニュー';
 $lang['navigation']           = 'ナビゲーション';
 $lang['sidebar_toggle']       = 'サイドバーを開く';
+$lang['sidebar_hide']         = 'サイドバーを隠す';
+$lang['sidebar_show']         = 'サイドバーを表示';
 $lang['toc_title']            = '目次';
 $lang['toc_hide']             = '目次を隠す';
 $lang['toc_show']             = '目次を表示';

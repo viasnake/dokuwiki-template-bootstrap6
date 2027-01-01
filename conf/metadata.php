@@ -39,6 +39,7 @@ $meta['sidebarPosition']       = ['multichoice', '_choices' => ['left', 'right',
 $meta['sidebarStyle']          = ['multichoice', '_choices' => ['rail', 'minimal', 'card']];
 $meta['rightSidebar']          = ['string'];
 $meta['sidebarSticky']         = ['onoff'];
+$meta['sidebarCollapsible']    = ['onoff'];
 $meta['tocLayout']             = ['multichoice', '_choices' => ['aside', 'inline', 'none']];
 $meta['tocCollapsible']        = ['onoff'];
 

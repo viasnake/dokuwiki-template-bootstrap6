@@ -20,6 +20,7 @@ global $conf, $lang, $ID, $ACT;
 $tpl = bs6_tpl();
 $hasLeft = $tpl->hasLeftSidebar();
 $hasRight = $tpl->hasRightSidebar();
+$sidebarCollapsible = $tpl->getBool('sidebarCollapsible', false);
 $tocCollapsible = $tpl->getBool('tocCollapsible', false);
 $tocLayout = $tpl->getChoice('tocLayout', ['aside', 'inline', 'none'], 'aside');
 $effectiveTocLayout = ($ACT === 'admin' && $tocLayout === 'none') ? 'aside' : $tocLayout;
@@ -147,6 +148,34 @@ if ($hasRightCol) {
                 ?>
             <?php endif; ?>
         </div>
+
+        <?php if ($sidebarCollapsible && $hasLeft): ?>
+            <button
+                type="button"
+                class="dw-edge-restore-btn dw-edge-restore-sidebar print:d-none"
+                data-dw-sidebar-toggle="left"
+                aria-controls="dokuwiki__aside"
+                aria-expanded="false"
+                aria-label="<?php echo hsc($tpl->lang('sidebar_show')); ?>"
+                title="<?php echo hsc($tpl->lang('sidebar_show')); ?>"
+            >
+                <?php echo bs6_icon('chevron-right'); ?>
+            </button>
+        <?php endif; ?>
+
+        <?php if ($sidebarCollapsible && $hasRight): ?>
+            <button
+                type="button"
+                class="dw-edge-restore-btn dw-edge-restore-rightsidebar print:d-none"
+                data-dw-sidebar-toggle="right"
+                aria-controls="dokuwiki__rightaside"
+                aria-expanded="false"
+                aria-label="<?php echo hsc($tpl->lang('sidebar_show')); ?>"
+                title="<?php echo hsc($tpl->lang('sidebar_show')); ?>"
+            >
+                <?php echo bs6_icon('chevron-left'); ?>
+            </button>
+        <?php endif; ?>
 
         <?php if ($tocCollapsible && $hasAsideToc): ?>
             <button

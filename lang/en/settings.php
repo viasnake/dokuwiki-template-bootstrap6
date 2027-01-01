@@ -134,6 +134,7 @@ $lang['sidebarStyle_o_card']        = 'Card';
 
 $lang['rightSidebar']               = 'Page name used for the right sidebar (when enabled)';
 $lang['sidebarSticky']              = 'Keep sidebars sticky while scrolling on desktop viewports';
+$lang['sidebarCollapsible']         = 'Allow visitors to hide and restore sidebars on desktop';
 
 $lang['tocLayout']                  = 'Table of Contents layout';
 $lang['tocLayout_o_aside']          = 'Right Sticky Rail';

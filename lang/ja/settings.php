@@ -134,6 +134,7 @@ $lang['sidebarStyle_o_card']        = 'カード枠';
 
 $lang['rightSidebar']               = '右サイドバーとして読み込むページ名';
 $lang['sidebarSticky']              = 'デスクトップ表示時にサイドバーをスクロール追従（sticky）にする';
+$lang['sidebarCollapsible']         = 'デスクトップ表示時にサイドバーの折りたたみ（非表示／再表示）を許可';
 
 $lang['tocLayout']                  = '目次（TOC）のレイアウト';
 $lang['tocLayout_o_aside']          = '右カラム追従';
