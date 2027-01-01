@@ -15,6 +15,21 @@ Install via DokuWiki's **Extension Manager**, or download `dokuwiki-template-boo
 
 Template settings are managed in **Admin → Configuration Settings → Bootstrap6** (English / Japanese).
 
+### Update-proof Include Hooks
+
+Create HTML files under your DokuWiki `conf/` directory to customize template regions without modifying template files (compatible with template upgrades and the `tplinc` plugin):
+
+- `conf/meta.html`, `conf/header.html`, `conf/pageheader.html`, `conf/pagefooter.html`, `conf/sidebarheader.html`, `conf/sidebarfooter.html`, `conf/rightsidebarheader.html`, `conf/rightsidebarfooter.html`, `conf/footer.html`
+- `conf/navbar_items.html` — injects custom `<li class="nav-item">` actions directly into the top navbar action list (e.g. a toggle button for the `overlay` plugin):
+
+```html
+<li class="nav-item">
+  <button class="nav-link w-100 justify-content-between lg:justify-content-center" type="button" onclick="jQuery('#overlay').toggle();void(0);" title="Index">
+    <span>Index</span>
+  </button>
+</li>
+```
+
 ## Dependencies
 
 All frontend assets are bundled (no CDN or external DokuWiki plugins required):

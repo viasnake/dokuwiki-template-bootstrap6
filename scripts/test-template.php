@@ -112,6 +112,7 @@ foreach ([
     '.htContextMenu',
     '.indexmenu_js2',
     '.indexmenu_nojs',
+    '#overlay',
 ] as $feature) {
     check(str_contains($css, $feature), "Compiled CSS contains '{$feature}'");
 }

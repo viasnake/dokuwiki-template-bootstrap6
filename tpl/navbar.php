@@ -146,6 +146,7 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                         <?php endif; ?>
 
                         <ul class="nav navbar-nav flex-column lg:flex-row align-items-stretch lg:align-items-center gap-1">
+                            <?php tpl_includeFile('navbar_items.html'); ?>
                             <?php if ($addNewPageHtml !== ''): ?>
                                 <li class="nav-item" id="dw__addnewpage">
                                     <button

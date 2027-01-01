@@ -1,0 +1,177 @@
+// ============================================================================
+// Overlay Plugin (https://www.dokuwiki.org/plugin:overlay)
+// ============================================================================
+// Modern Bootstrap 6 floating drawer/panel styling for #overlay:
+// - Lifts z-index above the sticky navbar (1030) and below modals (1060)
+// - Adapts cleanly to Light & Dark modes via OKLCH / light-dark() design tokens
+// - Normalizes header controls (.close, .oltools-left/right, .ovl_fix_toggle)
+
+.tpl_bootstrap6 {
+  #overlay {
+    z-index: 1050;
+    padding: 0;
+    border: 1px solid var(--bs-border-body);
+    border-radius: var(--bs-radius-5);
+    background-color: var(--dw-card-bg);
+    color: var(--bs-fg-body);
+    box-shadow: var(--bs-box-shadow-xl);
+    font-family: inherit;
+    font-size: 0.84375rem;
+    line-height: 1.5;
+    scrollbar-width: thin;
+
+    > div.close {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.375rem 0.625rem;
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--bs-border-subtle);
+      background-color: var(--bs-bg-1);
+      color: var(--bs-fg-2);
+      font-size: 0.78125rem;
+      font-weight: 500;
+      text-align: end;
+      cursor: move;
+
+      span.oltools-left,
+      span.oltools-right {
+        float: none;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      a.ovl_fix_toggle {
+        margin-inline-start: auto;
+      }
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.15rem 0.45rem;
+        border-radius: var(--bs-radius-3);
+        color: var(--bs-fg-1);
+        text-decoration: none;
+        transition: background-color 0.12s ease, color 0.12s ease;
+
+        &:hover,
+        &:focus-visible {
+          background-color: var(--bs-bg-2);
+          color: var(--bs-primary-fg);
+        }
+      }
+    }
+
+    > div.ovl-insert {
+      padding: 0.75rem 0.875rem;
+      color: var(--bs-fg-body);
+
+      > :first-child {
+        margin-top: 0;
+      }
+
+      h1, h2, h3, h4, h5 {
+        margin: 0.75rem 0 0.4rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px solid var(--bs-border-subtle);
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--bs-fg-body);
+      }
+
+      a {
+        color: var(--bs-link-color);
+        text-decoration: none;
+
+        &:hover {
+          color: var(--bs-link-hover-color);
+          text-decoration: underline;
+        }
+
+        &.wikilink2 {
+          color: var(--bs-fg-2);
+        }
+      }
+
+      ul {
+        list-style: none;
+        padding-inline-start: 0;
+        margin-bottom: 0.5rem;
+
+        ul {
+          padding-inline-start: 0.875rem;
+          margin-inline-start: 0.45rem;
+          border-inline-start: 1px solid var(--bs-border-subtle);
+        }
+      }
+
+      li {
+        margin-block: 0.15rem;
+      }
+
+      ul.idx li,
+      ul.idx li.open,
+      ul.idx li.closed {
+        list-style-image: none;
+      }
+    }
+
+    // Subtle themed resize handles
+    #nwgrip,
+    #negrip,
+    #swgrip,
+    #segrip,
+    #ngrip,
+    #egrip,
+    #wgrip {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background-color: var(--dw-card-bg);
+      border: 1px solid var(--bs-border-emphasized);
+      opacity: 0.7;
+      transition: opacity 0.12s ease, border-color 0.12s ease;
+
+      &:hover {
+        opacity: 1;
+        border-color: var(--bs-primary-base);
+      }
+    }
+  }
+
+  &:has(#overlay) .ui-resizable-helper {
+    border: 2px dashed var(--bs-primary-base);
+    border-radius: var(--bs-radius-5);
+  }
+
+  button.overlaytools {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--bs-border-body);
+    border-radius: var(--bs-radius-4);
+    background-color: var(--bs-bg-body);
+    color: var(--bs-fg-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+
+    &:hover {
+      background-color: var(--bs-bg-2);
+      border-color: var(--bs-border-emphasized);
+    }
+  }
+
+  @media print {
+    #overlay {
+      display: none !important;
+    }
+  }
+}

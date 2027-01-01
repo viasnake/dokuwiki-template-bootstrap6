@@ -151,6 +151,7 @@ final class EventHandlers
      */
     public function onTplIncLocations(Event $event): void
     {
+        $event->data['navbar_items']  = 'Inside the top navbar action list (navbar_items)';
         $event->data['header']        = 'Below the top navbar (header)';
         $event->data['pageheader']    = 'Above page content (pageheader)';
         $event->data['pagefooter']    = 'Below page content (pagefooter)';
