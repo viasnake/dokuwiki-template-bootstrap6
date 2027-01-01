@@ -7,9 +7,11 @@
 
 .tpl_bootstrap6 {
   // Neutralize lib/styles/all.css global `svg { width: auto; height: 1.2em; }`
-  svg.dw-icon {
+  svg.dw-icon,
+  span.dw-icon > svg {
     width: 1em;
     height: 1em;
+    fill: currentcolor;
   }
 
   // Prevent plugins that add background-image icons onto a.urlextern from tiling
@@ -31,6 +33,22 @@
     background-image: none;
     text-align: center;
     vertical-align: middle;
+
+    &::before {
+      display: none;
+      content: none;
+    }
+  }
+
+  // Prevent DokuWiki legacy Doku_Form <label class="... radio"> from inheriting BS6 .radio styles
+  label.radio {
+    appearance: auto;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: none;
 
     &::before {
       display: none;
@@ -106,7 +124,15 @@
     border-color: var(--bs-border-subtle);
   }
 
+  .ui-widget-overlay {
+    z-index: 1055;
+    background: color-mix(in oklch, #000 50%, transparent);
+    opacity: 1;
+  }
+
   .ui-dialog {
+    z-index: 1060;
+    max-width: calc(100vw - 1.5rem);
     padding: 0;
     border: 1px solid var(--bs-border-body);
     border-radius: var(--bs-radius-5);
@@ -186,14 +212,69 @@
     }
 
     .ui-dialog-content {
+      max-height: calc(100dvh - 5.5rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
       padding: 0.875rem;
       background-color: var(--dw-card-bg);
       color: var(--bs-fg-body);
     }
+
+    .ui-dialog-buttonpane {
+      margin: 0;
+      padding: 0.625rem 0.875rem;
+      border: 0;
+      border-top: 1px solid var(--bs-border-subtle);
+      background-color: var(--bs-bg-1);
+
+      .ui-dialog-buttonset {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        float: none;
+      }
+
+      button.ui-button {
+        margin: 0;
+        background-image: none;
+        background-color: var(--bs-bg-body);
+        color: var(--bs-fg-body);
+        border: 1px solid var(--bs-border-body);
+        border-radius: var(--bs-radius-4);
+        font-family: inherit;
+        font-size: 0.84375rem;
+        font-weight: 500;
+        padding: 0.375rem 0.875rem;
+        min-height: 2.125rem;
+        cursor: pointer;
+
+        &:hover {
+          background-color: var(--bs-bg-2);
+          border-color: var(--bs-border-emphasized);
+          color: var(--bs-fg-body);
+        }
+
+        &:last-child {
+          background-color: var(--bs-primary-bg);
+          border-color: transparent;
+          color: var(--bs-primary-contrast);
+          font-weight: 600;
+
+          &:hover {
+            background-color: var(--bs-primary-bg);
+            border-color: transparent;
+            color: var(--bs-primary-contrast);
+            filter: brightness(1.08);
+          }
+        }
+      }
+    }
   }
 
-  // Link Wizard (#link__wiz) inside Editor
+  // Link Wizard (#link__wiz) inside Editor (must sit above jQuery UI dialogs such as ProseMirror link modal)
   #link__wiz {
+    z-index: 1065;
     width: min(23rem, calc(100vw - 2rem));
     padding: 0;
     border: 1px solid var(--bs-border-body);

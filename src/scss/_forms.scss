@@ -121,10 +121,11 @@
     }
 
     // Unified modern styling for raw unstyled DokuWiki/plugin buttons
-    button:not([class*="btn-"]):not(.toolbutton):not(.code-copy-btn):not(.pickerbutton):not(.dw-unstyled-btn):not(.ui-dialog-titlebar-close):not(.button),
-    input[type="submit"]:not([class*="btn-"]),
-    input[type="button"]:not([class*="btn-"]),
-    input[type="reset"]:not([class*="btn-"]) {
+    // Keep exclusion specificity zero via :where() so targeted dialog/plugin primary buttons win cleanly.
+    button:where(:not([class*="btn-"]):not(.toolbutton):not(.code-copy-btn):not(.pickerbutton):not(.dw-unstyled-btn):not(.ui-dialog-titlebar-close):not(.button)),
+    input:where([type="submit"]:not([class*="btn-"])),
+    input:where([type="button"]:not([class*="btn-"])),
+    input:where([type="reset"]:not([class*="btn-"])) {
       display: inline-flex;
       align-items: center;
       justify-content: center;

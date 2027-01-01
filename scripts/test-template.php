@@ -80,9 +80,33 @@ check(is_file($cssPath), 'assets/dist/bootstrap6.css exists');
 check(is_file($jsPath), 'assets/dist/bootstrap6.bundle.js exists');
 
 $css = is_file($cssPath) ? (string) file_get_contents($cssPath) : '';
-foreach (['@layer', 'light-dark(', 'oklch(', '.qq-upload-button', 'ul.thumbs', 'ul.rows', '#link__wiz_result', '#media__popup_content', 'insitu-footnote', 'data-dw-toc-hidden'] as $feature) {
+foreach ([
+    '@layer',
+    'light-dark(',
+    'oklch(',
+    '.qq-upload-button',
+    'ul.thumbs',
+    'ul.rows',
+    '#link__wiz_result',
+    '#media__popup_content',
+    'insitu-footnote',
+    'data-dw-toc-hidden',
+    'div.addnewpage',
+    '.plugin__captcha_wrapper',
+    'h3.changes',
+    '.plugin_move_form',
+    '#plugin_move__tree',
+    '#plugin_move__progress',
+    '.plugin_move_dialog',
+    '.prosemirror_wrapper',
+    '.prosemirror-menubar-fixed',
+    '.plugin_prosemirror_linkform',
+    'image-properties',
+] as $feature) {
     check(str_contains($css, $feature), "Compiled CSS contains '{$feature}'");
 }
+$js = is_file($jsPath) ? (string) file_get_contents($jsPath) : '';
+check(str_contains($js, 'dropdown_content'), "Compiled JS contains ProseMirror viewport dropdown clamp");
 
 $tokenSelectors = [
     'data-bs6-preset'  => ['minimal', 'editorial', 'flatly', 'classic'],
@@ -177,6 +201,13 @@ check(str_contains($tpl->getPermalink(), 'rev=1699999999'), 'getPermalink() pres
 $GLOBALS['_test_search_ok'] = false;
 check($tpl->getSearchStyle() === 'none', 'getSearchStyle() returns none when actionOK(search) is false');
 $GLOBALS['_test_search_ok'] = true;
+
+// 3d. Add New Page navbar integration guard (Bootstrap 3 migration parity)
+$GLOBALS['ACT'] = 'show';
+$GLOBALS['_test_conf']['showAddNewPage'] = 'never';
+check($tpl->canShowAddNewPage() === false, 'canShowAddNewPage() returns false when disabled');
+$GLOBALS['_test_conf']['showAddNewPage'] = 'always';
+check($tpl->canShowAddNewPage() === false, 'canShowAddNewPage() safely returns false when plugin_isdisabled is unavailable');
 
 // ---------------------------------------------------------------------------
 // 4. Live DokuWiki HTTP Integration Tests

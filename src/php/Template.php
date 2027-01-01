@@ -707,6 +707,58 @@ final class Template
     }
 
     /**
+     * Whether the optional Add New Page navbar dropdown should render
+     * (Bootstrap 3 migration compatibility for plugin:addnewpage).
+     */
+    public function canShowAddNewPage(): bool
+    {
+        global $ACT;
+
+        if ($ACT !== 'show') {
+            return false;
+        }
+        if (!$this->shouldShow('showAddNewPage')) {
+            return false;
+        }
+        return function_exists('plugin_isdisabled') && !plugin_isdisabled('addnewpage');
+    }
+
+    /**
+     * Render the addnewpage plugin form for navbar integration while preventing
+     * side-effects from plugins that hook page ID metadata (e.g., struct).
+     */
+    public function renderAddNewPageForm(): string
+    {
+        if (!$this->canShowAddNewPage()) {
+            return '';
+        }
+        if (!function_exists('p_render') || !function_exists('p_get_instructions')) {
+            return '';
+        }
+
+        global $ID, $INFO;
+        $hadInfoId = is_array($INFO) && array_key_exists('id', $INFO);
+        $prevInfoId = $hadInfoId ? $INFO['id'] : null;
+
+        try {
+            if (is_array($INFO)) {
+                $INFO['id'] = ((string) $ID) . '_nostruct';
+            }
+            $info = [];
+            $html = p_render('xhtml', p_get_instructions('{{NEWPAGE}}'), $info);
+            return is_string($html) ? $html : '';
+        } finally {
+            if (is_array($INFO)) {
+                if ($hadInfoId) {
+                    $INFO['id'] = $prevInfoId;
+                } else {
+                    unset($INFO['id']);
+                }
+            }
+        }
+    }
+
+    /**
      * @return AbstractItem[]
      */
     public function getUserMenuItems(): array

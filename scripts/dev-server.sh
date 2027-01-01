@@ -70,6 +70,7 @@ if (!empty($_GET)) {
             '_bs6_toc'      => ['tocLayout', ['aside', 'inline', 'none']],
             '_bs6_toccol'   => ['tocCollapsible', ['0', '1']],
             '_bs6_navedit'  => ['showNavbarEditAction', ['0', '1']],
+            '_bs6_addnp'    => ['showAddNewPage', ['always', 'logged', 'never']],
             '_bs6_tools'    => ['pageToolsStyle', ['compact', 'toolbar', 'none']],
             '_bs6_footer'   => ['footerLayout', ['detailed', 'minimal', 'none']],
         ];

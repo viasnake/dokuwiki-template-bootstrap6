@@ -31,3 +31,4 @@ $lang['search_placeholder']   = 'Wiki を検索…';
 $lang['search_dialog_title']  = 'Wiki を検索';
 $lang['search_hint']          = 'キーワード入力でページ候補を表示、Enter で全文検索します。';
 $lang['search_submit']        = '全文検索';
+$lang['add_new_page']         = '新規ページ作成';
