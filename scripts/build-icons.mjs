@@ -11,6 +11,7 @@ const outJsFile = resolve(rootDir, 'src/js/toolbar-icons.js');
 // Curated MIT-licensed Bootstrap Icons used by the PHP template UI
 const ICON_NAMES = [
   'arrow-left',
+  'arrow-left-right',
   'arrow-right',
   'arrow-up',
   'bell',

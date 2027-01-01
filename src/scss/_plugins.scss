@@ -1,0 +1,1455 @@
+// ============================================================================
+// Third-Party DokuWiki Plugin Integrations — Modern Bootstrap 6 Design System
+// ============================================================================
+// Unlayered under .tpl_bootstrap6 so it cleanly supersedes unlayered plugin CSS
+// emitted by lib/exe/css.php (addnewpage, captcha, changes, move, prosemirror).
+// Styled natively for Bootstrap 6's OKLCH + light-dark() docs aesthetic rather
+// than replicating legacy Bootstrap 3 layouts.
+
+.tpl_bootstrap6 {
+  // -------------------------------------------------------------------------
+  // 1. Add New Page Plugin (https://www.dokuwiki.org/plugin:addnewpage)
+  // -------------------------------------------------------------------------
+  // Main content: flat, borderless inline form matching native DokuWiki flow
+  .dw-content div.addnewpage {
+    margin-block: 0.75rem;
+
+    // Browser HTML5 parser splits <p><form> into an empty <p> before <form>
+    > p:empty {
+      display: none;
+    }
+
+    form[name="addnewpage"] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+
+      select,
+      input {
+        margin: 0;
+      }
+
+      select {
+        flex: 0 1 auto;
+        min-width: 7.5rem;
+      }
+
+      input[type="text"],
+      input.edit {
+        flex: 1 1 14rem;
+        max-width: 24rem;
+        min-width: 8rem;
+      }
+
+      input[type="submit"] {
+        flex: 0 0 auto;
+        padding-inline: 0.95rem;
+        background-color: var(--bs-primary-bg);
+        border-color: transparent;
+        color: var(--bs-primary-contrast);
+        font-weight: 600;
+
+        &:hover {
+          background-color: var(--bs-primary-bg);
+          border-color: transparent;
+          filter: brightness(1.08);
+        }
+      }
+    }
+  }
+
+  // Sidebars & Navbar Popover: clean card-styled stacked controls
+  .dw-sidebar-body,
+  .dw-addnewpage-menu {
+    div.addnewpage {
+      > p:empty {
+        display: none;
+      }
+
+      form[name="addnewpage"] {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+        margin: 0;
+
+        select,
+        input[type="text"],
+        input.edit,
+        input[type="submit"] {
+          flex: 0 0 auto;
+          margin: 0;
+        }
+      }
+
+      select,
+      input[type="text"],
+      input.edit {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 2.05rem;
+        padding: 0.35rem 0.65rem;
+        font-family: inherit;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: var(--bs-fg-body);
+        background-color: var(--bs-bg-body);
+        border: 1px solid var(--bs-border-body);
+        border-radius: var(--bs-radius-4);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+        &:focus {
+          border-color: var(--bs-primary-base);
+          outline: 0;
+          box-shadow: 0 0 0 3px var(--bs-primary-focus-ring);
+        }
+      }
+
+      select {
+        cursor: pointer;
+        appearance: none;
+        padding-inline-end: 2rem;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.65rem center;
+        background-size: 13px 9px;
+
+        &::picker-icon {
+          display: none;
+        }
+      }
+
+      input[type="submit"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 2.05rem;
+        padding: 0.35rem 0.75rem;
+        font-family: inherit;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1.35;
+        border-radius: var(--bs-radius-4);
+        cursor: pointer;
+        transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, filter 0.14s ease;
+
+        &:focus-visible {
+          outline: var(--bs-focus-ring);
+          outline-offset: 1px;
+        }
+      }
+    }
+  }
+
+  // Sidebar macro (only if user manually places {{NEWPAGE}} in sidebar): flat, borderless controls
+  .dw-sidebar-body div.addnewpage {
+    margin: 0.25rem 0 0.75rem;
+    padding-inline: 0.75rem;
+
+    input[type="submit"] {
+      background-color: var(--bs-primary-bg-subtle);
+      border: 1px solid var(--bs-primary-border);
+      color: var(--bs-primary-fg);
+
+      &:hover {
+        background-color: var(--bs-primary-bg);
+        border-color: transparent;
+        color: var(--bs-primary-contrast);
+      }
+    }
+  }
+
+  // Navbar popover menu: cohesive with BS6 Command Search palette
+  .dw-addnewpage-menu {
+    min-width: 18.5rem;
+    padding: 0.625rem 0.75rem 0.75rem;
+
+    > .menu-header {
+      padding: 0.125rem 0 0.5rem;
+      margin-bottom: 0.625rem;
+      border-bottom: 1px solid var(--bs-border-subtle);
+      font-size: 0.78125rem;
+      font-weight: 600;
+      color: var(--bs-fg-1);
+    }
+
+    div.addnewpage {
+      margin: 0;
+      padding: 0;
+
+      input[type="submit"] {
+        background-color: var(--bs-primary-bg);
+        border: 1px solid transparent;
+        color: var(--bs-primary-contrast);
+
+        &:hover {
+          filter: brightness(1.08);
+        }
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. CAPTCHA Plugin (https://www.dokuwiki.org/plugin:captcha)
+  // -------------------------------------------------------------------------
+  .plugin__captcha_wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 0.75rem;
+    clear: both;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    border: 1px solid var(--bs-border-subtle);
+    border-radius: var(--bs-radius-5);
+    background-color: var(--bs-bg-1);
+    color: var(--bs-fg-body);
+
+    .plugin__captcha_label {
+      flex: 1 0 100%;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--bs-fg-2);
+
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 0.95rem;
+        height: 0.95rem;
+        flex-shrink: 0;
+        background-color: var(--bs-primary-fg);
+        mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56'/%3e%3cpath d='M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0'/%3e%3c/svg%3e");
+        mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: contain;
+      }
+    }
+
+    .plugin__captcha_code {
+      font-family: var(--dw-font-mono);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--bs-fg-body);
+    }
+
+    .svg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.25rem 0.5rem;
+      background-color: var(--dw-card-bg);
+      border: 1px solid var(--bs-border-body);
+      border-radius: var(--bs-radius-4);
+      vertical-align: middle;
+
+      svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+
+        path {
+          fill: var(--bs-fg-body);
+        }
+      }
+    }
+
+    img {
+      display: block;
+      margin: 0;
+      border: 1px solid var(--bs-border-body);
+      border-radius: var(--bs-radius-4);
+      background-color: #ffffff;
+      vertical-align: middle;
+    }
+
+    pre {
+      flex: 1 0 100%;
+      margin: 0;
+      padding: 0.5rem 0.625rem;
+      font-family: var(--dw-font-mono);
+      font-size: 0.7rem;
+      line-height: 1.15;
+      font-weight: 700;
+      background-color: var(--bs-bg-body);
+      color: var(--bs-fg-body);
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-4);
+      overflow-x: auto;
+    }
+
+    .audiolink {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--bs-border-body);
+      border-radius: var(--bs-radius-4);
+      background-color: var(--dw-card-bg);
+      color: var(--bs-primary-fg);
+      text-decoration: none;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+
+      &:hover {
+        background-color: var(--bs-bg-2);
+        border-color: var(--bs-border-emphasized);
+      }
+
+      svg {
+        width: 1.125rem;
+        height: 1.125rem;
+        flex: 0 0 auto;
+        fill: currentcolor;
+      }
+    }
+
+    input[type="text"],
+    input.edit {
+      width: auto;
+      min-width: 7.5rem;
+      max-width: 10.5rem;
+      flex: 0 1 9rem;
+      margin: 0;
+      font-family: var(--dw-font-mono);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-align: center;
+      background-color: var(--bs-bg-body);
+    }
+
+    .no {
+      display: none !important;
+    }
+  }
+
+  // Inside editor action bar: sleek single-row security strip above Save/Preview/Cancel
+  form#dw__editform #wiki__editbar .editButtons > .plugin__captcha_wrapper {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    margin: 0 0 0.5rem;
+    background-color: var(--dw-card-bg);
+
+    .plugin__captcha_label {
+      flex: 1 1 14rem;
+    }
+  }
+
+  // Inside auth cards: compact stacked challenge matching card rhythm
+  form#dw__login,
+  form#dw__register,
+  form#dw__resendpwd {
+    .plugin__captcha_wrapper {
+      margin: 0;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. Changes Plugin (https://www.dokuwiki.org/plugin:changes)
+  // -------------------------------------------------------------------------
+  .dw-content {
+    // Modern timeline date header with subtle accent dot & hairline rule
+    h3.changes {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-family: var(--dw-font-mono);
+      font-size: 0.78125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      color: var(--bs-fg-2);
+      padding: 0;
+      margin: 1.5rem 0 0.625rem;
+      border: 0;
+
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: var(--bs-radius-pill);
+        background-color: var(--bs-primary-base);
+        flex-shrink: 0;
+      }
+
+      &::after {
+        content: "";
+        flex: 1 1 auto;
+        height: 1px;
+        background-color: var(--bs-border-subtle);
+      }
+
+      // Card-styled timeline list matching core Recent Changes
+      & + ul {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.25rem;
+        border: 1px solid var(--bs-border-subtle);
+        border-radius: var(--bs-radius-5);
+        background-color: var(--dw-card-bg);
+        overflow: hidden;
+
+        > li {
+          margin: 0;
+          padding: 0.625rem 0.875rem;
+          border-bottom: 1px solid var(--bs-border-subtle);
+          transition: background-color 0.12s ease;
+
+          &:last-child {
+            border-bottom: 0;
+          }
+
+          &:hover {
+            background-color: var(--bs-bg-1);
+          }
+
+          > .li {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.2rem 0.5rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: var(--bs-fg-2);
+
+            > a {
+              font-weight: 600;
+            }
+
+            > em {
+              font-style: normal;
+              font-family: var(--dw-font-mono);
+              font-size: 0.75rem;
+              font-variant-numeric: tabular-nums;
+              color: var(--bs-fg-3);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Keep sidebar list summaries/dates (e.g. {{changes}} in sidebar) crisp and cohesive
+  .dw-sidebar-body {
+    h3.changes {
+      margin-top: 0.875rem;
+      margin-bottom: 0.25rem;
+    }
+
+    li > .li {
+      padding-inline: 0.75rem;
+      padding-bottom: 0.15rem;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--bs-fg-3);
+
+      > a,
+      > .curid > a {
+        width: calc(100% + 1.5rem);
+        margin-inline: -0.75rem;
+        font-size: 0.84375rem;
+        font-weight: 500;
+      }
+
+      em {
+        font-style: normal;
+        font-family: var(--dw-font-mono);
+        font-size: 0.7rem;
+        color: var(--bs-fg-3);
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. Move Plugin (https://www.dokuwiki.org/plugin:move)
+  // -------------------------------------------------------------------------
+  // Preserve flex alignment when move/script/rename.js calls jQuery('.plugin_move_page').show()
+  .menu > a.menu-item.plugin_move_page[style*="display: block"],
+  .menu > a.menu-item.plugin_move_page[style*="display: inline"] {
+    display: flex !important;
+  }
+
+  .dw-pagetools-list a.dw-tool-link.plugin_move_page[style*="display: block"],
+  .dw-pagetools-list a.dw-tool-link.plugin_move_page[style*="display: inline"] {
+    display: inline-flex !important;
+  }
+
+  // Rename Page jQuery UI Modal Dialog (legacy dialogClass + jQuery UI 1.14+ :has() fallback)
+  .ui-dialog.plugin_move_dialog,
+  .ui-dialog:has(.ui-dialog-content > form > label > input[name="id"]):has(.ui-dialog-content > form > label > input[name="media"]) {
+    width: min(32rem, calc(100vw - 1.5rem)) !important;
+    height: auto !important;
+
+    .ui-dialog-content {
+      height: auto !important;
+      max-height: 70dvh;
+      overflow-y: auto;
+      padding: 1rem 1.125rem;
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        margin: 0;
+
+        > label {
+          display: flex;
+          flex-direction: column;
+          gap: 0.375rem;
+          margin: 0;
+          font-size: 0.84375rem;
+          font-weight: 600;
+          color: var(--bs-fg-1);
+
+          br {
+            display: none;
+          }
+
+          &:has(> input[type="checkbox"]) {
+            flex-direction: row;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid var(--bs-border-subtle);
+            border-radius: var(--bs-radius-4);
+            background-color: var(--bs-bg-1);
+            font-weight: 400;
+            color: var(--bs-fg-body);
+          }
+        }
+
+        input[type="text"] {
+          width: 100%;
+          font-family: var(--dw-font-mono);
+        }
+      }
+    }
+  }
+
+  // Media Manager move button & modal dialog
+  #mediamanager__page ul.actions button.move-btn {
+    min-height: 1.9rem;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.8125rem;
+  }
+
+  .ui-dialog form:has(> input[name="move-new-filename"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+
+    > p,
+    > .move-error {
+      flex: 1 0 100%;
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    > input[name="move-new-filename"] {
+      flex: 1 1 14rem;
+      min-width: 0;
+      font-family: var(--dw-font-mono);
+    }
+
+    > input[name="move-file-ext"] {
+      flex: 0 0 5.5rem;
+      width: 5.5rem;
+      font-family: var(--dw-font-mono);
+    }
+  }
+
+  // Hide empty <code> pills (e.g. Move plugin root namespace label)
+  form.plugin_move_form code:empty {
+    display: none;
+  }
+
+  // Admin Simple Move Form (.plugin_move_form) — modern interactive option cards
+  form.plugin_move_form {
+    max-width: 40rem;
+    margin-top: 1.25rem;
+
+    fieldset {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1.5rem 1.75rem;
+      margin: 0;
+      width: 100%;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-6);
+      background-color: var(--dw-card-bg);
+      box-shadow: var(--dw-card-shadow);
+      text-align: start;
+    }
+
+    legend {
+      float: left;
+      width: 100%;
+      padding: 0 0 0.75rem;
+      margin: 0 0 0.25rem;
+      border-bottom: 1px solid var(--bs-border-subtle);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--bs-fg-body);
+    }
+
+    label.block {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+      margin: 0;
+      padding: 0;
+      width: auto;
+      text-align: start;
+      font-size: 0.875rem;
+      color: var(--bs-fg-body);
+
+      > span {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        width: auto;
+        font-weight: 500;
+      }
+    }
+
+    // Selectable radio cards (neutralizing BS6 .radio circle styles)
+    label.block.radio {
+      appearance: auto;
+      flex-wrap: nowrap;
+      align-items: center;
+      width: 100%;
+      height: auto;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-5);
+      background-color: var(--bs-bg-1);
+      background-image: none;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+
+      &::before {
+        display: none;
+        content: none;
+      }
+
+      &:hover {
+        border-color: var(--bs-border-body);
+      }
+
+      &:has(> input:checked) {
+        border-color: var(--bs-primary-border);
+        background-color: var(--bs-primary-bg-subtle);
+
+        > span {
+          color: var(--bs-primary-fg-emphasis);
+        }
+      }
+
+      > span {
+        flex: 1 1 auto;
+      }
+    }
+
+    // Stacked modern fields (replacing legacy indented right-floated DokuWiki inputs)
+    label.block.indent {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.35rem;
+      padding-inline-start: 0;
+      margin-top: 0.25rem;
+
+      > span {
+        font-size: 0.84375rem;
+        font-weight: 600;
+        color: var(--bs-fg-1);
+      }
+
+      input,
+      select {
+        float: none;
+        width: 100%;
+        max-width: none;
+      }
+
+      input[type="text"] {
+        font-family: var(--dw-font-mono);
+      }
+    }
+
+    label.block:has(> input[type="checkbox"]):first-of-type {
+      margin-top: 0.25rem;
+    }
+
+    button[type="submit"],
+    input[type="submit"] {
+      align-self: flex-start;
+      margin-top: 0.5rem;
+      padding-inline: 1.25rem;
+      min-height: 2.35rem;
+      background-color: var(--bs-primary-bg);
+      border-color: transparent;
+      color: var(--bs-primary-contrast);
+      font-weight: 600;
+
+      &:hover {
+        background-color: var(--bs-primary-bg);
+        border-color: transparent;
+        filter: brightness(1.08);
+      }
+    }
+  }
+
+  // Admin Tree Manager (#plugin_move__tree) — dual card panes + action footer bar
+  #plugin_move__tree {
+    > div.trees {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0 1.25rem;
+
+      > ul {
+        flex: 1 1 18rem;
+        min-width: 0;
+        margin: 0;
+        padding: 0 0 0.75rem;
+        border: 1px solid var(--bs-border-subtle);
+        border-radius: var(--bs-radius-6);
+        background-color: var(--dw-card-bg);
+        box-shadow: var(--dw-card-shadow);
+        overflow: hidden;
+
+        > li.tree-root > div.li {
+          padding: 0.65rem 1rem;
+          margin-bottom: 0.5rem;
+          border-bottom: 1px solid var(--bs-border-subtle);
+          border-radius: 0;
+          background-color: var(--bs-bg-1);
+          font-family: var(--dw-font-mono);
+          font-size: 0.8125rem;
+          font-weight: 600;
+          color: var(--bs-fg-1);
+        }
+
+        > li.tree-root > ul {
+          margin: 0 0.75rem;
+        }
+      }
+    }
+
+    ul {
+      list-style: none;
+      margin: 0.15rem 0 0.15rem 1.25rem;
+      padding: 0;
+
+      li {
+        margin: 0.125rem 0;
+        padding: 0;
+
+        > div.li {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.25rem 0.45rem;
+          border-radius: var(--bs-radius-4);
+          font-size: 0.875rem;
+          color: var(--bs-fg-body);
+          transition: background-color 0.12s ease;
+
+          &:hover {
+            background-color: var(--bs-bg-1);
+          }
+
+          i svg {
+            width: 1.15rem;
+            height: 1.15rem;
+            fill: var(--bs-fg-2);
+          }
+
+          // Compact inline rename trigger button
+          button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+            width: 1.5rem;
+            height: 1.5rem;
+            padding: 0;
+            border: 0;
+            border-radius: var(--bs-radius-3);
+            background: transparent;
+            color: var(--bs-fg-2);
+
+            svg {
+              width: 0.95rem;
+              height: 0.95rem;
+              fill: currentcolor;
+            }
+
+            &:hover {
+              background-color: var(--bs-bg-2);
+              color: var(--bs-primary-fg);
+            }
+          }
+        }
+
+        &.selected > div.li {
+          background-color: var(--bs-primary-bg-subtle);
+          color: var(--bs-primary-fg-emphasis);
+
+          i svg {
+            fill: var(--bs-primary-base);
+          }
+        }
+
+        &.changed > div.li > span {
+          background-color: var(--bs-warning-bg-subtle);
+          color: var(--bs-warning-fg-emphasis);
+          padding: 0.05rem 0.4rem;
+          border-radius: var(--bs-radius-3);
+        }
+      }
+    }
+
+    .drop-zone {
+      border-top: 2px dashed var(--bs-primary-base);
+    }
+
+    // Modern horizontal toolbar footer (options left, primary Start CTA right)
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.625rem 1.25rem;
+      padding: 0.875rem 1.125rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-6);
+      background-color: var(--bs-bg-1);
+
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        font-size: 0.84375rem;
+        color: var(--bs-fg-1);
+      }
+
+      button[type="submit"],
+      button[name="submit"] {
+        margin-top: 0;
+        margin-inline-start: auto;
+        padding-inline: 1.25rem;
+        min-height: 2.25rem;
+        background-color: var(--bs-primary-bg);
+        border-color: transparent;
+        color: var(--bs-primary-contrast);
+        font-weight: 600;
+
+        &:hover {
+          background-color: var(--bs-primary-bg);
+          border-color: transparent;
+          color: var(--bs-primary-contrast);
+          filter: brightness(1.08);
+        }
+      }
+    }
+  }
+
+  // Move Progress View (#plugin_move__progress)
+  #plugin_move__progress {
+    .hide {
+      display: none !important;
+    }
+
+    .progress {
+      display: block;
+      height: 0.875rem;
+      margin: 1rem 0;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-pill);
+      background-color: var(--bs-bg-2);
+      overflow: hidden;
+
+      .ui-progressbar-value {
+        height: 100%;
+        margin: 0;
+        border: 0;
+        background: var(--bs-primary-bg);
+        transition: width 0.2s ease;
+      }
+    }
+
+    #plugin_move__preview {
+      padding: 1rem 1.125rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-5);
+      background-color: var(--bs-bg-1);
+
+      span {
+        color: var(--bs-primary-fg);
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+
+      ul {
+        margin: 0.5rem 0 0;
+        padding-inline-start: 1.5rem;
+
+        li {
+          min-height: 0;
+          margin-top: 0.35rem;
+          font-size: 0.875rem;
+        }
+
+        li.media {
+          overflow: visible;
+        }
+      }
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+
+      form {
+        margin: 0;
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 5. ProseMirror WYSIWYG Plugin (https://www.dokuwiki.org/plugin:prosemirror)
+  // -------------------------------------------------------------------------
+  .editBox:has(.plugin_prosemirror_useWYSIWYG) {
+    #tool__bar {
+      border-bottom: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-5);
+    }
+
+    form#dw__editform textarea#wiki__text {
+      margin-top: 0;
+      border-radius: var(--bs-radius-5);
+    }
+  }
+
+  // Modern pill mode-switcher button
+  button.plugin_prosemirror_useWYSIWYG {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.1rem;
+    padding: 0.35rem 0.95rem;
+    margin-bottom: 0.75rem;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--bs-fg-1);
+    background-color: var(--bs-bg-1);
+    border: 1px solid var(--bs-border-body);
+    border-radius: var(--bs-radius-pill);
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--bs-primary-bg-subtle);
+      border-color: var(--bs-primary-border);
+      color: var(--bs-primary-fg);
+    }
+  }
+
+  // Unified modern rich-text editor shell
+  .prosemirror_wrapper {
+    position: relative;
+    display: block;
+
+    .menubar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.4rem 0.5rem;
+      margin-bottom: 0;
+      background-color: var(--bs-bg-1);
+      color: var(--bs-fg-body);
+      border: 1px solid var(--bs-border-subtle);
+      border-bottom: 0;
+      border-radius: var(--bs-radius-6) var(--bs-radius-6) 0 0;
+
+      // Floating frosted-glass toolbar below BS6 sticky/fixed navbar when scrolled
+      &.prosemirror-menubar-fixed {
+        position: fixed;
+        top: calc(var(--dw-navbar-actual-height, 3.5rem) + 0.5rem);
+        z-index: 1015;
+        padding: 0.4rem 0.55rem;
+        border: 1px solid var(--bs-border-body);
+        border-radius: var(--bs-radius-6);
+        background-color: color-mix(in oklch, var(--bs-bg-1) 88%, transparent);
+        backdrop-filter: blur(12px);
+        box-shadow: var(--bs-box-shadow-lg);
+      }
+
+      .menuitem {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 2rem;
+        min-width: 2rem;
+        padding: 0.2rem 0.375rem;
+        border: 1px solid transparent;
+        border-right: 1px solid transparent;
+        border-radius: var(--bs-radius-4);
+        color: var(--bs-fg-body);
+        background-color: transparent;
+        font-size: 0.8125rem;
+        transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+
+        &:hover {
+          background-color: var(--bs-bg-2);
+          border-color: var(--bs-border-subtle);
+        }
+
+        .menuicon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 1.45rem;
+          height: 1.45rem;
+
+          svg {
+            width: 1rem;
+            height: 1rem;
+            fill: currentcolor;
+          }
+        }
+
+        .menulabel {
+          color: inherit;
+          font-size: 0.8125rem;
+          font-weight: 500;
+        }
+
+        .dropdown-indicator {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 0.85rem;
+          color: var(--bs-fg-2);
+
+          svg {
+            width: 0.8rem;
+            height: 0.8rem;
+            fill: currentcolor;
+          }
+        }
+
+        &.is-active {
+          background-color: var(--bs-primary-bg-subtle);
+          border-color: var(--bs-primary-border);
+          color: var(--bs-primary-fg);
+
+          > .menuicon svg,
+          > .dropdown-indicator svg {
+            fill: currentcolor;
+          }
+
+          > .menulabel {
+            color: currentcolor;
+          }
+        }
+
+        &.is-disabled {
+          opacity: 0.34;
+
+          > .menuicon svg,
+          > .dropdown-indicator svg {
+            fill: currentcolor;
+          }
+
+          > .menulabel {
+            color: inherit;
+          }
+        }
+      }
+
+      .dropdown_content {
+        position: absolute;
+        top: calc(100% + 0.3rem);
+        left: 0;
+        z-index: 60;
+        min-width: 12.5rem;
+        max-width: min(19rem, calc(100vw - 1.5rem));
+        padding: 0.35rem;
+        border: 1px solid var(--bs-border-body);
+        border-radius: var(--bs-radius-5);
+        outline: none;
+        background-color: var(--dw-card-bg);
+        color: var(--bs-fg-body);
+        box-shadow: var(--bs-box-shadow-lg);
+
+        .menuitem {
+          display: flex;
+          justify-content: flex-start;
+          width: 100%;
+          height: auto;
+          min-height: 2rem;
+          padding: 0.375rem 0.55rem;
+          gap: 0.5rem;
+          white-space: normal;
+          line-height: 1.35;
+        }
+      }
+
+      // Anchor trailing dropdowns to right edge by default so narrow screens never clip
+      .menuitem.dropdown:nth-last-child(-n + 3) .dropdown_content {
+        left: auto;
+        right: 0;
+      }
+    }
+  }
+
+  &:has(#dw__navbar:not(.sticky-top):not(.fixed-top)) .prosemirror_wrapper .menubar.prosemirror-menubar-fixed {
+    top: 0.625rem;
+  }
+
+  // ProseMirror editable canvas — true WYSIWYG parity with _prose.scss
+  .ProseMirror {
+    position: relative;
+    z-index: 1;
+    min-height: 24rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--bs-border-subtle);
+    border-radius: 0 0 var(--bs-radius-6) var(--bs-radius-6);
+    background-color: var(--bs-bg-body);
+    color: var(--bs-fg-body);
+    box-shadow: var(--dw-card-shadow);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus {
+      border-color: var(--bs-primary-base);
+      box-shadow: 0 0 0 3px var(--bs-primary-focus-ring);
+    }
+
+    li p {
+      color: var(--bs-fg-body);
+    }
+
+    .ProseMirror-selectednode {
+      outline: 2px solid var(--bs-primary-base);
+      outline-offset: 2px;
+      border-radius: var(--bs-radius-4);
+    }
+
+    // Modern left-accented plugin macro chip (replaces legacy greenyellow box + color wrench emoji)
+    .dwplugin {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      margin-block: 0.5rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-inline-start: 3px solid var(--bs-primary-base);
+      border-radius: var(--bs-radius-4);
+      background-color: var(--bs-bg-1);
+      color: var(--bs-fg-1);
+      font-family: var(--dw-font-mono);
+      font-size: 0.8125rem;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+
+      &:hover {
+        background-color: var(--bs-bg-2);
+      }
+
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 0.95rem;
+        height: 0.95rem;
+        flex-shrink: 0;
+        background-color: var(--bs-primary-fg);
+        mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M10.478 1.647a.5.5 0 1 0-.956-.294l-4 13a.5.5 0 0 0 .956.294zM4.854 4.146a.5.5 0 0 1 0 .708L1.707 8l3.147 3.146a.5.5 0 0 1-.708.708l-3.5-3.5a.5.5 0 0 1 0-.708l3.5-3.5a.5.5 0 0 1 .708 0m6.292 0a.5.5 0 0 0 0 .708L14.293 8l-3.147 3.146a.5.5 0 0 0 .708.708l3.5-3.5a.5.5 0 0 0 0-.708l-3.5-3.5a.5.5 0 0 0-.708 0'/%3e%3c/svg%3e");
+        mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: contain;
+        cursor: grab;
+      }
+    }
+
+    .nodeHasForm:hover {
+      background-color: var(--bs-primary-bg-subtle);
+      box-shadow: inset 0 0 0 1px var(--bs-primary-border);
+    }
+
+    span.unformatted {
+      padding: 0.1rem 0.35rem;
+      border: 1px dotted var(--bs-border-emphasized);
+      border-radius: var(--bs-radius-3);
+      background-color: var(--bs-bg-1);
+    }
+
+    dl.code dd pre::after {
+      border-color: var(--bs-border-body);
+      box-shadow: none;
+      background-color: var(--bs-bg-2);
+      color: var(--bs-fg-2);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--bs-radius-pill);
+      font-size: 0.72rem;
+    }
+
+    // Modern rounded tables matching _prose.scss table.inline
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-block: 1rem;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-5);
+      overflow: hidden;
+      font-size: var(--bs-font-size-sm);
+
+      th,
+      td {
+        padding: 0.625rem 0.875rem;
+        border: 0;
+        border-bottom: 1px solid var(--bs-border-subtle);
+        border-inline-end: 1px solid var(--bs-border-subtle);
+        vertical-align: top;
+
+        &:last-child {
+          border-inline-end: 0;
+        }
+      }
+
+      tr:last-child td,
+      tr:last-child th {
+        border-bottom: 0;
+      }
+
+      th {
+        background-color: var(--bs-bg-1);
+        font-weight: 600;
+        color: var(--bs-fg-body);
+      }
+    }
+
+    .selectedCell {
+      background-color: color-mix(in oklch, var(--bs-primary-base) 20%, transparent);
+    }
+  }
+
+  // ProseMirror Link / Media / Key-Value Modal Forms — clean interactive cards + footer bar
+  .plugin_prosemirror_linkform,
+  .plugin_prosemirror_mediaform,
+  .plugin_prosemirror_keyvalueform {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0;
+    background-color: transparent;
+    color: var(--bs-fg-body);
+
+    > fieldset {
+      flex: 1 0 100%;
+      width: 100%;
+      margin: 0 0 0.25rem;
+      padding: 0;
+      border: 0;
+
+      // Redundant with .ui-dialog-titlebar ("Link Configuration" / "Media Configuration")
+      > legend {
+        display: none;
+      }
+    }
+
+    legend {
+      float: none;
+      width: auto;
+      padding: 0;
+      margin-bottom: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--bs-fg-3);
+    }
+
+    .radio-wrapper fieldset,
+    .input-wrapper fieldset {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.625rem 0.75rem;
+      margin: 0.75rem 0 0;
+      border: 1px solid var(--bs-border-subtle);
+      border-radius: var(--bs-radius-5);
+      background-color: var(--bs-bg-1);
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.5rem;
+      margin: 0;
+      border-radius: var(--bs-radius-4);
+      font-size: 0.84375rem;
+      color: var(--bs-fg-body);
+      transition: background-color 0.12s ease, color 0.12s ease;
+
+      &:hover {
+        background-color: var(--bs-bg-2);
+      }
+
+      &:has(> input[type="radio"]:checked) {
+        background-color: var(--bs-primary-bg-subtle);
+        color: var(--bs-primary-fg-emphasis);
+        font-weight: 500;
+      }
+
+      span {
+        display: inline;
+        width: auto;
+        flex: 1 1 auto;
+        padding: 0;
+      }
+
+      &:not(:has(> input[type="radio"])):not(:has(> input[type="checkbox"])) {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.35rem 0.5rem;
+        padding-inline: 0;
+        margin-bottom: 0.25rem;
+
+        &:hover {
+          background-color: transparent;
+        }
+
+        > span {
+          flex: 1 0 100%;
+          font-size: 0.8125rem;
+          font-weight: 600;
+          color: var(--bs-fg-1);
+        }
+
+        input,
+        select {
+          width: 100%;
+          flex: 1 1 12rem;
+        }
+      }
+    }
+
+    .mediaform_mediamanager,
+    .linkform_linkwiz {
+      float: right;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      min-height: 0;
+      margin: 1.65rem 0 0 0.5rem;
+      padding: 0;
+      border: 1px solid var(--bs-border-body);
+      border-radius: var(--bs-radius-4);
+      background-color: var(--bs-bg-1);
+      color: var(--bs-fg-body);
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+
+      &:hover,
+      &:focus-visible {
+        background-color: var(--bs-primary-bg-subtle);
+        border-color: var(--bs-primary-border);
+        color: var(--bs-primary-fg);
+      }
+
+      svg {
+        width: 1.05rem;
+        height: 1.05rem;
+        margin: 0;
+        fill: currentcolor;
+      }
+    }
+
+    div.image-properties {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.625rem;
+      margin-top: 0.75rem;
+
+      @media (max-width: 519.98px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      > p {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--bs-fg-1);
+      }
+
+      div.input-wrapper {
+        min-width: 0;
+
+        fieldset {
+          height: 100%;
+          margin: 0;
+        }
+
+        label {
+          padding: 0.25rem 0.45rem;
+        }
+      }
+    }
+
+    button[name="ok-button"],
+    button[name="cancel-button"] {
+      margin-top: 0.5rem;
+    }
+
+    button[name="cancel-button"] {
+      order: 1;
+    }
+
+    button[name="ok-button"] {
+      order: 2;
+      padding-inline: 1.15rem;
+      background-color: var(--bs-primary-bg);
+      border-color: transparent;
+      color: var(--bs-primary-contrast);
+      font-weight: 600;
+
+      &:hover {
+        filter: brightness(1.08);
+      }
+    }
+  }
+}

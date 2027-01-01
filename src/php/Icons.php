@@ -34,8 +34,9 @@ final class Icons
         'register'  => 'person-plus',
         'login'     => 'box-arrow-in-right',
         'logout'    => 'box-arrow-right',
-        'revert'    => 'arrow-left',
-        'imgbackto' => 'arrow-left',
+        'revert'      => 'arrow-left',
+        'imgbackto'   => 'arrow-left',
+        'plugin_move' => 'arrow-left-right',
     ];
 
     /**
