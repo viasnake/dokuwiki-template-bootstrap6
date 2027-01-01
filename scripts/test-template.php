@@ -217,6 +217,18 @@ check($tpl->canShowAddNewPage() === false, 'canShowAddNewPage() returns false wh
 $GLOBALS['_test_conf']['showAddNewPage'] = 'always';
 check($tpl->canShowAddNewPage() === false, 'canShowAddNewPage() safely returns false when plugin_isdisabled is unavailable');
 
+// 3e. Admin TOC link escaping (prevent double-encoding '&amp;' from wl() in plugins like plugin:advanced)
+$GLOBALS['ID'] = 'start';
+$_GET = ['do' => 'admin', 'page' => 'advanced_config', 'tab' => 'hook'];
+$adminTocHtml = $tpl->renderTocList([
+    ['link' => '/doku.php?id=start&amp;do=admin&amp;page=advanced_config&amp;tab=config', 'title' => 'Configurations', 'level' => 1],
+    ['link' => '/doku.php?id=start&amp;do=admin&amp;page=advanced_config&amp;tab=hook', 'title' => 'Template Hooks', 'level' => 1],
+]);
+check(!str_contains($adminTocHtml, '&amp;amp;'), 'renderTocList() does not double-encode &amp; in admin plugin links');
+check(str_contains($adminTocHtml, 'href="/doku.php?id=start&amp;do=admin&amp;page=advanced_config&amp;tab=config"'), 'renderTocList() preserves valid wl() query separators');
+check(str_contains($adminTocHtml, 'class="nav-link active" href="/doku.php?id=start&amp;do=admin&amp;page=advanced_config&amp;tab=hook" aria-current="page"'), 'renderTocList() highlights active admin TOC tab even when id is implicit');
+$_GET = [];
+
 // ---------------------------------------------------------------------------
 // 4. Live DokuWiki HTTP Integration Tests
 // ---------------------------------------------------------------------------

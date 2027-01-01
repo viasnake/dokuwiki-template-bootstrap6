@@ -297,7 +297,7 @@ function initSearchFilters() {
 
 function initScrollSpy() {
   const tocNav = document.querySelector('#dw__toc .dw-toc-nav');
-  if (!tocNav) return;
+  if (!tocNav || !tocNav.querySelector('a[href^="#"]')) return;
 
   const navbar = document.getElementById('dw__navbar');
   const offsetPx = (navbar ? navbar.offsetHeight : 56) + 24;

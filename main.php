@@ -22,6 +22,7 @@ $hasLeft = $tpl->hasLeftSidebar();
 $hasRight = $tpl->hasRightSidebar();
 $tocCollapsible = $tpl->getBool('tocCollapsible', false);
 $tocLayout = $tpl->getChoice('tocLayout', ['aside', 'inline', 'none'], 'aside');
+$effectiveTocLayout = ($ACT === 'admin' && $tocLayout === 'none') ? 'aside' : $tocLayout;
 $surfaceClass = 'dw-surface-' . $tpl->getContentSurface();
 $isWideWorkspace = in_array((string) $ACT, ['admin', 'edit', 'preview', 'draft', 'recover', 'conflict', 'locked', 'diff', 'revisions', 'recent', 'media', 'search'], true);
 if ($isWideWorkspace) {
@@ -34,8 +35,8 @@ tpl_content(false);
 $pageContent = (string) ob_get_clean();
 
 $tocItems = $tpl->getTocItems();
-$hasAsideToc = ($tocLayout === 'aside' && !$hasRight && !empty($tocItems));
-$hasInlineToc = (($tocLayout === 'inline' || ($tocLayout === 'aside' && $hasRight)) && !empty($tocItems));
+$hasAsideToc = ($effectiveTocLayout === 'aside' && !$hasRight && !empty($tocItems));
+$hasInlineToc = (($effectiveTocLayout === 'inline' || ($effectiveTocLayout === 'aside' && $hasRight)) && !empty($tocItems));
 $hasRightCol = $hasRight || $hasAsideToc;
 
 // Resolve breadcrumbs before any HTML output because DokuWiki's breadcrumbs() may lazily open the session
