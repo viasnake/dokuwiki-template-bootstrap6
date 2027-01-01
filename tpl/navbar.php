@@ -19,6 +19,7 @@ $navbarPage = $tpl->getNavbarPage();
 $siteItems = $tpl->shouldShow('showSiteTools') ? $tpl->getSiteMenuItems() : [];
 $userItems = $tpl->getUserMenuItems();
 $primaryPageItem = (!empty($ACT) && $tpl->getBool('showNavbarEditAction', false) && $tpl->getPageToolsStyle() !== 'none') ? $tpl->getPrimaryPageMenuItem() : null;
+$addNewPageHtml = $tpl->canShowAddNewPage() ? $tpl->renderAddNewPageForm() : '';
 $hasMobileSidebar = $tpl->getPrimaryMobileSidebarSide() !== null;
 $searchStyle = $tpl->getSearchStyle();
 $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
@@ -145,6 +146,34 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                         <?php endif; ?>
 
                         <ul class="nav navbar-nav flex-column lg:flex-row align-items-stretch lg:align-items-center gap-1">
+                            <?php if ($addNewPageHtml !== ''): ?>
+                                <li class="nav-item" id="dw__addnewpage">
+                                    <button
+                                        class="nav-link w-100 justify-content-between lg:justify-content-center"
+                                        type="button"
+                                        data-bs-toggle="menu"
+                                        data-bs-placement="bottom-end"
+                                        data-bs-auto-close="outside"
+                                        aria-expanded="false"
+                                        aria-label="<?php echo hsc($tpl->lang('add_new_page')); ?>"
+                                        title="<?php echo hsc($tpl->lang('add_new_page')); ?>"
+                                    >
+                                        <span class="d-inline-flex align-items-center gap-2">
+                                            <?php echo bs6_icon('file-earmark-plus'); ?>
+                                            <span class="lg:d-none"><?php echo hsc($tpl->lang('add_new_page')); ?></span>
+                                        </span>
+                                        <span class="lg:d-none d-inline-flex align-items-center"><?php echo bs6_icon('chevron-down', 'dw-nav-caret'); ?></span>
+                                    </button>
+                                    <div class="menu dw-addnewpage-menu">
+                                        <div class="menu-header d-none lg:d-flex align-items-center gap-2">
+                                            <?php echo bs6_icon('file-earmark-plus'); ?>
+                                            <span><?php echo hsc($tpl->lang('add_new_page')); ?></span>
+                                        </div>
+                                        <?php echo $addNewPageHtml; ?>
+                                    </div>
+                                </li>
+                            <?php endif; ?>
+
                             <?php if ($primaryPageItem !== null): ?>
                                 <?php
                                     $primaryNavAttrs = $primaryPageItem->getLinkAttributes('nav-link w-100 justify-content-start lg:justify-content-center dw-nav-page-action dw-action-');

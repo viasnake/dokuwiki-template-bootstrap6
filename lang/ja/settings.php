@@ -97,6 +97,10 @@ $lang['showSiteTools_o_always']     = '常に表示';
 $lang['showSiteTools_o_logged']     = 'ログインユーザーのみ';
 $lang['showSiteTools_o_never']      = '非表示';
 $lang['showNavbarEditAction']       = 'ヘッダーのサイトツール横にプライマリページ操作（編集／ページ表示）ボタンを表示';
+$lang['showAddNewPage']             = 'ヘッダーに新規ページ作成ドロップダウンを表示（addnewpage プラグインが必要）';
+$lang['showAddNewPage_o_always']    = '常に表示';
+$lang['showAddNewPage_o_logged']    = 'ログインユーザーのみ';
+$lang['showAddNewPage_o_never']     = '非表示';
 
 $lang['homePageURL']                = 'ロゴ／サイトタイトルのカスタムリンク先 URL（空欄時は Wiki トップ）';
 $lang['hideLoginLink']              = '未ログイン時のログインボタンを非表示にする';

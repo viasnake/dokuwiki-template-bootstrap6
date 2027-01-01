@@ -97,6 +97,10 @@ $lang['showSiteTools_o_always']     = 'Everyone';
 $lang['showSiteTools_o_logged']     = 'Logged-in users only';
 $lang['showSiteTools_o_never']      = 'Hidden';
 $lang['showNavbarEditAction']       = 'Show the primary page action (Edit / Show page) button in the top navigation bar';
+$lang['showAddNewPage']             = 'Show the Add New Page dropdown in the header (requires the addnewpage plugin)';
+$lang['showAddNewPage_o_always']    = 'Everyone';
+$lang['showAddNewPage_o_logged']    = 'Logged-in users only';
+$lang['showAddNewPage_o_never']     = 'Hidden';
 
 $lang['homePageURL']                = 'Custom URL for the brand / home link (leave empty for wiki start page)';
 $lang['hideLoginLink']              = 'Hide the login link in the header when logged out';

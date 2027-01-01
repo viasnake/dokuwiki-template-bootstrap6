@@ -31,3 +31,4 @@ $lang['search_placeholder']   = 'Search wiki…';
 $lang['search_dialog_title']  = 'Search wiki';
 $lang['search_hint']          = 'Type to find pages or press Enter for full-text search.';
 $lang['search_submit']        = 'Full-text search';
+$lang['add_new_page']         = 'Add new page';
