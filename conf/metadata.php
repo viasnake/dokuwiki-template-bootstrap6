@@ -35,6 +35,7 @@ $meta['hideLoginLink']         = ['onoff'];
 $meta['containerWidth']        = ['multichoice', '_choices' => ['standard', 'wide', 'fluid']];
 $meta['contentSurface']        = ['multichoice', '_choices' => ['clean', 'card', 'bordered']];
 $meta['readingWidth']          = ['multichoice', '_choices' => ['optimal', 'wide', 'full']];
+$meta['tableWidth']            = ['multichoice', '_choices' => ['full', 'auto']];
 $meta['sidebarPosition']       = ['multichoice', '_choices' => ['left', 'right', 'both', 'none']];
 $meta['sidebarStyle']          = ['multichoice', '_choices' => ['rail', 'minimal', 'card']];
 $meta['rightSidebar']          = ['string'];

@@ -132,6 +132,11 @@ final class Template
         return $this->getChoice('readingWidth', ['optimal', 'wide', 'full'], 'optimal');
     }
 
+    public function getTableWidth(): string
+    {
+        return $this->getChoice('tableWidth', ['full', 'auto'], 'full');
+    }
+
     public function getSearchStyle(): string
     {
         if (function_exists('actionOK') && !actionOK('search')) {
@@ -189,6 +194,7 @@ final class Template
             'data-bs6-font'              => $this->getChoice('fontFamily', ['sans', 'system', 'serif', 'mono'], 'sans'),
             'data-bs6-size'              => $this->getChoice('fontSize', ['compact', 'default', 'comfortable'], 'default'),
             'data-bs6-reading'           => $this->getReadingWidth(),
+            'data-bs6-table-width'       => $this->getTableWidth(),
             'class'                      => 'no-js',
         ];
 

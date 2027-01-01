@@ -65,6 +65,7 @@ if (!empty($_GET)) {
             '_bs6_width'    => ['containerWidth', ['standard', 'wide', 'fluid']],
             '_bs6_surface'  => ['contentSurface', ['clean', 'card', 'bordered']],
             '_bs6_reading'  => ['readingWidth', ['optimal', 'wide', 'full']],
+            '_bs6_tblwidth' => ['tableWidth', ['full', 'auto']],
             '_bs6_sbpos'    => ['sidebarPosition', ['left', 'right', 'both', 'none']],
             '_bs6_sbstyle'  => ['sidebarStyle', ['rail', 'minimal', 'card']],
             '_bs6_sbcol'    => ['sidebarCollapsible', ['0', '1']],

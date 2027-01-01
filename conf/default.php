@@ -35,6 +35,7 @@ $conf['hideLoginLink']         = 0;
 $conf['containerWidth']        = 'wide';
 $conf['contentSurface']        = 'clean';
 $conf['readingWidth']          = 'optimal';
+$conf['tableWidth']            = 'full';
 $conf['sidebarPosition']       = 'left';
 $conf['sidebarStyle']          = 'rail';
 $conf['rightSidebar']          = 'rightsidebar';

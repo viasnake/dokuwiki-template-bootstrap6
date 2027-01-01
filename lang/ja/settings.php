@@ -121,6 +121,10 @@ $lang['readingWidth_o_optimal']     = '読みやすい幅（76ch）';
 $lang['readingWidth_o_wide']        = '広め（96ch）';
 $lang['readingWidth_o_full']        = '全幅（100%）';
 
+$lang['tableWidth']                 = 'テーブルの横幅';
+$lang['tableWidth_o_full']          = '全幅（100%）';
+$lang['tableWidth_o_auto']          = '内容に合わせて自動調整（Auto）';
+
 $lang['sidebarPosition']            = 'サイドバーの配置位置';
 $lang['sidebarPosition_o_left']     = '左のみ';
 $lang['sidebarPosition_o_right']    = '右のみ';

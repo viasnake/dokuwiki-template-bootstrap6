@@ -93,6 +93,7 @@ foreach ([
     'data-dw-toc-hidden',
     'data-dw-sidebar-hidden',
     'data-dw-rightsidebar-hidden',
+    'data-bs6-table-width',
     'div.addnewpage',
     '.plugin__captcha_wrapper',
     'h3.changes',
@@ -125,8 +126,9 @@ $tokenSelectors = [
     'data-bs6-navbar'  => ['surface', 'dark', 'accent', 'transparent'],
     'data-bs6-radius'  => ['sharp', 'rounded', 'pill'],
     'data-bs6-font'    => ['system', 'serif', 'mono'],
-    'data-bs6-size'    => ['compact', 'comfortable'],
-    'data-bs6-reading' => ['wide', 'full'],
+    'data-bs6-size'        => ['compact', 'comfortable'],
+    'data-bs6-reading'     => ['wide', 'full'],
+    'data-bs6-table-width' => ['auto'],
 ];
 foreach ($tokenSelectors as $attr => $values) {
     foreach ($values as $v) {
@@ -255,13 +257,14 @@ if ($pingStatus !== 200) {
 }
 
 $httpCases = [
-    ['default modern + left rail + aside TOC', 'id=start', ['data-bs6-preset="modern"', 'id="dokuwiki__aside"', 'id="dw__toc"', 'data-dw-copy-url="' . $baseUrl . '/feed.php"'], ['id="dokuwiki__rightaside"', 'data-dw-toc-toggle', 'dw-edge-restore-toc', 'data-dw-sidebar-toggle', 'dw-edge-restore-sidebar', 'dw-nav-page-action', 'href="' . $baseUrl . '/feed.php" class="menu-item']],
+    ['default modern + left rail + aside TOC', 'id=start', ['data-bs6-preset="modern"', 'data-bs6-table-width="full"', 'id="dokuwiki__aside"', 'id="dw__toc"', 'data-dw-copy-url="' . $baseUrl . '/feed.php"'], ['id="dokuwiki__rightaside"', 'data-dw-toc-toggle', 'dw-edge-restore-toc', 'data-dw-sidebar-toggle', 'dw-edge-restore-sidebar', 'dw-nav-page-action', 'href="' . $baseUrl . '/feed.php" class="menu-item']],
     ['tocCollapsible=1 and showNavbarEditAction=1 enable controls', 'id=start&_bs6_toccol=1&_bs6_navedit=1', ['id="dw__toc"', 'data-dw-toc-toggle', 'dw-edge-restore-toc', 'dw-nav-page-action'], []],
     ['showNavbarEditAction=1 stays visible when pageToolsStyle=none', 'id=start&_bs6_tools=none&_bs6_navedit=1', ['dw-nav-page-action'], ['id="dw__pagetools"']],
     ['showNavbarEditAction=1 respects showPageTools=never', 'id=start&_bs6_tools=none&_bs6_showtools=never&_bs6_navedit=1', [], ['dw-nav-page-action', 'id="dw__pagetools"']],
     ['showNavbarEditAction=1 respects showPageTools=logged when logged out', 'id=start&_bs6_tools=none&_bs6_showtools=logged&_bs6_navedit=1', [], ['dw-nav-page-action', 'id="dw__pagetools"']],
     ['sidebarCollapsible=1 enables desktop sidebar toggle & restore controls', 'id=start&_bs6_sbcol=1', ['data-dw-sidebar-toggle="left"', 'dw-edge-restore-sidebar'], ['dw-edge-restore-rightsidebar']],
     ['sidebarCollapsible=1 with both sidebars emits both edge restore tabs', 'id=start&_bs6_sbpos=both&_bs6_sbcol=1', ['data-dw-sidebar-toggle="left"', 'data-dw-sidebar-toggle="right"', 'dw-edge-restore-sidebar', 'dw-edge-restore-rightsidebar'], []],
+    ['tableWidth=auto sets independent data-bs6-table-width attribute', 'id=start&_bs6_width=fluid&_bs6_reading=full&_bs6_tblwidth=auto', ['dw-container-fluid', 'data-bs6-reading="full"', 'data-bs6-table-width="auto"'], []],
     ['classic + clean orthogonality', 'id=start&_bs6_preset=classic&_bs6_surface=clean', ['data-bs6-preset="classic"', 'dw-surface-clean'], ['data-bs6-surface="card"']],
     ['flatly + surface dark navbar', 'id=start&_bs6_preset=flatly&_bs6_navbar=surface', ['data-dw-navbar-style="surface" data-bs-theme="dark"'], []],
     ['flatly + transparent navbar stays light', 'id=start&_bs6_preset=flatly&_bs6_navbar=transparent', ['data-dw-navbar-style="transparent"'], ['data-dw-navbar-style="transparent" data-bs-theme="dark"']],

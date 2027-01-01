@@ -121,6 +121,10 @@ $lang['readingWidth_o_optimal']     = 'Optimal (76ch)';
 $lang['readingWidth_o_wide']        = 'Wide (96ch)';
 $lang['readingWidth_o_full']        = 'Full Width (100%)';
 
+$lang['tableWidth']                 = 'Wiki table width';
+$lang['tableWidth_o_full']          = 'Full width (100%)';
+$lang['tableWidth_o_auto']          = 'Fit content (Auto)';
+
 $lang['sidebarPosition']            = 'Sidebar layout position';
 $lang['sidebarPosition_o_left']     = 'Left';
 $lang['sidebarPosition_o_right']    = 'Right';
