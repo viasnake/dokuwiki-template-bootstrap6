@@ -121,6 +121,10 @@ $lang['readingWidth_o_optimal']     = '読みやすい幅（76ch）';
 $lang['readingWidth_o_wide']        = '広め（96ch）';
 $lang['readingWidth_o_full']        = '全幅（100%）';
 
+$lang['tableWidth']                 = 'テーブルの横幅';
+$lang['tableWidth_o_full']          = '全幅（100%）';
+$lang['tableWidth_o_auto']          = '内容に合わせて自動調整（Auto）';
+
 $lang['sidebarPosition']            = 'サイドバーの配置位置';
 $lang['sidebarPosition_o_left']     = '左のみ';
 $lang['sidebarPosition_o_right']    = '右のみ';
@@ -134,6 +138,7 @@ $lang['sidebarStyle_o_card']        = 'カード枠';
 
 $lang['rightSidebar']               = '右サイドバーとして読み込むページ名';
 $lang['sidebarSticky']              = 'デスクトップ表示時にサイドバーをスクロール追従（sticky）にする';
+$lang['sidebarCollapsible']         = 'デスクトップ表示時にサイドバーの折りたたみ（非表示／再表示）を許可';
 
 $lang['tocLayout']                  = '目次（TOC）のレイアウト';
 $lang['tocLayout_o_aside']          = '右カラム追従';

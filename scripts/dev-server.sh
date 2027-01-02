@@ -65,18 +65,21 @@ if (!empty($_GET)) {
             '_bs6_width'    => ['containerWidth', ['standard', 'wide', 'fluid']],
             '_bs6_surface'  => ['contentSurface', ['clean', 'card', 'bordered']],
             '_bs6_reading'  => ['readingWidth', ['optimal', 'wide', 'full']],
+            '_bs6_tblwidth' => ['tableWidth', ['full', 'auto']],
             '_bs6_sbpos'    => ['sidebarPosition', ['left', 'right', 'both', 'none']],
             '_bs6_sbstyle'  => ['sidebarStyle', ['rail', 'minimal', 'card']],
+            '_bs6_sbcol'    => ['sidebarCollapsible', ['0', '1']],
             '_bs6_toc'      => ['tocLayout', ['aside', 'inline', 'none']],
             '_bs6_toccol'   => ['tocCollapsible', ['0', '1']],
             '_bs6_navedit'  => ['showNavbarEditAction', ['0', '1']],
             '_bs6_addnp'    => ['showAddNewPage', ['always', 'logged', 'never']],
-            '_bs6_tools'    => ['pageToolsStyle', ['compact', 'toolbar', 'none']],
-            '_bs6_footer'   => ['footerLayout', ['detailed', 'minimal', 'none']],
+            '_bs6_tools'     => ['pageToolsStyle', ['compact', 'toolbar', 'none']],
+            '_bs6_showtools' => ['showPageTools', ['always', 'logged', 'never']],
+            '_bs6_footer'    => ['footerLayout', ['detailed', 'minimal', 'none']],
         ];
         foreach ($map as $p => [$k, $allowed]) {
             if (isset($_GET[$p]) && in_array((string) $_GET[$p], $allowed, true)) {
-                $target['tpl']['bootstrap6'][$k] = in_array($k, ['navbarTranslucent', 'tocCollapsible', 'showNavbarEditAction'], true) ? (int) $_GET[$p] : (string) $_GET[$p];
+                $target['tpl']['bootstrap6'][$k] = in_array($k, ['navbarTranslucent', 'sidebarCollapsible', 'tocCollapsible', 'showNavbarEditAction'], true) ? (int) $_GET[$p] : (string) $_GET[$p];
             }
         }
         foreach (['_bs6_custom_accent' => 'customAccentColor', '_bs6_logoimg' => 'brandLogoImage'] as $p => $k) {

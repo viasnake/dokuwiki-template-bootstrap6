@@ -121,6 +121,10 @@ $lang['readingWidth_o_optimal']     = 'Optimal (76ch)';
 $lang['readingWidth_o_wide']        = 'Wide (96ch)';
 $lang['readingWidth_o_full']        = 'Full Width (100%)';
 
+$lang['tableWidth']                 = 'Wiki table width';
+$lang['tableWidth_o_full']          = 'Full width (100%)';
+$lang['tableWidth_o_auto']          = 'Fit content (Auto)';
+
 $lang['sidebarPosition']            = 'Sidebar layout position';
 $lang['sidebarPosition_o_left']     = 'Left';
 $lang['sidebarPosition_o_right']    = 'Right';
@@ -134,6 +138,7 @@ $lang['sidebarStyle_o_card']        = 'Card';
 
 $lang['rightSidebar']               = 'Page name used for the right sidebar (when enabled)';
 $lang['sidebarSticky']              = 'Keep sidebars sticky while scrolling on desktop viewports';
+$lang['sidebarCollapsible']         = 'Allow visitors to hide and restore sidebars on desktop';
 
 $lang['tocLayout']                  = 'Table of Contents layout';
 $lang['tocLayout_o_aside']          = 'Right Sticky Rail';

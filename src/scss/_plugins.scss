@@ -440,33 +440,33 @@
     }
   }
 
-  // Keep sidebar list summaries/dates (e.g. {{changes}} in sidebar) crisp and cohesive
+  // Keep sidebar list summaries/dates for {{changes}} crisp without affecting regular sidebar namespaces
   .dw-sidebar-body {
     h3.changes {
       margin-top: 0.875rem;
       margin-bottom: 0.25rem;
-    }
 
-    li > .li {
-      padding-inline: 0.75rem;
-      padding-bottom: 0.15rem;
-      font-size: 0.75rem;
-      line-height: 1.45;
-      color: var(--bs-fg-3);
-
-      > a,
-      > .curid > a {
-        width: calc(100% + 1.5rem);
-        margin-inline: -0.75rem;
-        font-size: 0.84375rem;
-        font-weight: 500;
-      }
-
-      em {
-        font-style: normal;
-        font-family: var(--dw-font-mono);
-        font-size: 0.7rem;
+      & + ul > li > .li {
+        padding-inline: 0.75rem;
+        padding-bottom: 0.15rem;
+        font-size: 0.75rem;
+        line-height: 1.45;
         color: var(--bs-fg-3);
+
+        > a,
+        > .curid > a {
+          width: calc(100% + 1.5rem);
+          margin-inline: -0.75rem;
+          font-size: 0.84375rem;
+          font-weight: 500;
+        }
+
+        em {
+          font-style: normal;
+          font-family: var(--dw-font-mono);
+          font-size: 0.7rem;
+          color: var(--bs-fg-3);
+        }
       }
     }
   }

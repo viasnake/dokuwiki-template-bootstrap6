@@ -657,16 +657,34 @@
 
   @media (min-width: 1024px) {
     .dw-layout-grid {
-      &.has-left.has-right-col {
-        grid-template-columns: 16rem minmax(0, 1fr) 14.5rem;
+      --dw-left-col: 0px;
+      --dw-right-col: 0px;
+      grid-template-areas: "left main right";
+      grid-template-columns: var(--dw-left-col) minmax(0, 1fr) var(--dw-right-col);
+
+      &.has-left {
+        --dw-left-col: 16rem;
       }
 
-      &.has-left:not(.has-right-col) {
-        grid-template-columns: 16rem minmax(0, 1fr);
+      &.has-right-col {
+        --dw-right-col: 14.5rem;
+
+        &:not(.has-left) {
+          --dw-right-col: 15rem;
+        }
       }
 
-      &.has-right-col:not(.has-left) {
-        grid-template-columns: minmax(0, 1fr) 15rem;
+      > #dokuwiki__aside {
+        grid-area: left;
+      }
+
+      > #dokuwiki__content {
+        grid-area: main;
+      }
+
+      > #dokuwiki__rightaside,
+      > #dw__toc {
+        grid-area: right;
       }
     }
   }
@@ -674,7 +692,8 @@
   @media (min-width: 1280px) {
     .dw-layout-grid {
       &.has-left.has-right-col {
-        grid-template-columns: 16.5rem minmax(0, 1fr) 15.5rem;
+        --dw-left-col: 16.5rem;
+        --dw-right-col: 15.5rem;
       }
     }
   }
@@ -711,11 +730,13 @@
   }
 
   #dw__toc:hover .dw-panel-toggle-btn,
-  #dw__toc:focus-within .dw-panel-toggle-btn {
+  #dw__toc:focus-within .dw-panel-toggle-btn,
+  .dw-sidebar:hover .dw-panel-toggle-btn,
+  .dw-sidebar:focus-within .dw-panel-toggle-btn {
     opacity: 1;
   }
 
-  // Docked right-edge restore tab button (appears when right TOC is hidden)
+  // Docked viewport-edge restore tab buttons (appear when sidebar or TOC is hidden)
   .dw-edge-restore-btn {
     display: none;
     position: fixed;
@@ -748,9 +769,41 @@
       color: var(--bs-primary-fg);
       box-shadow: var(--bs-box-shadow-md);
     }
+
+    &.dw-edge-restore-sidebar {
+      inset-inline-start: 0;
+      inset-inline-end: auto;
+      border-inline-start: 0;
+      border-inline-end: 1px solid var(--bs-border-body);
+      border-radius: 0 var(--bs-radius-4) var(--bs-radius-4) 0;
+    }
   }
 
   @media (min-width: 1024px) {
+    html[data-dw-sidebar-hidden="1"] #dokuwiki__aside {
+      display: none !important;
+    }
+
+    html[data-dw-sidebar-hidden="1"] .dw-edge-restore-sidebar {
+      display: inline-flex;
+    }
+
+    html[data-dw-sidebar-hidden="1"] .dw-layout-grid.has-left {
+      --dw-left-col: 0px;
+    }
+
+    html[data-dw-rightsidebar-hidden="1"] #dokuwiki__rightaside {
+      display: none !important;
+    }
+
+    html[data-dw-rightsidebar-hidden="1"] .dw-edge-restore-rightsidebar {
+      display: inline-flex;
+    }
+
+    html[data-dw-rightsidebar-hidden="1"] .dw-layout-grid.has-right-col:has(#dokuwiki__rightaside) {
+      --dw-right-col: 0px;
+    }
+
     html[data-dw-toc-hidden="1"] #dw__toc {
       display: none !important;
     }
@@ -759,12 +812,8 @@
       display: inline-flex;
     }
 
-    html[data-dw-toc-hidden="1"] .dw-layout-grid.has-left.has-right-col:has(#dw__toc) {
-      grid-template-columns: 16rem minmax(0, 1fr);
-    }
-
-    html[data-dw-toc-hidden="1"] .dw-layout-grid.has-right-col:has(#dw__toc):not(.has-left) {
-      grid-template-columns: minmax(0, 1fr);
+    html[data-dw-toc-hidden="1"] .dw-layout-grid.has-right-col:has(#dw__toc) {
+      --dw-right-col: 0px;
     }
   }
 
@@ -779,12 +828,29 @@
       padding-block: 1.5rem;
     }
 
+    .dw-sidebar-header {
+      padding-inline: 0.75rem 0.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .dw-sidebar-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bs-fg-3);
+    }
+
     &.dw-sidebar-rail .dw-sidebar-inner {
       background-color: var(--dw-sidebar-bg);
     }
 
     &.dw-sidebar-card .dw-sidebar-inner {
       padding-block: 1.5rem;
+    }
+
+    &.dw-sidebar-card .dw-sidebar-header {
+      padding-inline: 0.25rem;
     }
 
     &.dw-sidebar-card .dw-sidebar-body {
@@ -796,6 +862,8 @@
     }
 
     .dw-sidebar-body {
+      font-size: 0.84375rem;
+
       ul {
         list-style: none;
         padding-inline-start: 0;
@@ -820,12 +888,36 @@
         width: 100%;
       }
 
-      li a {
+      // Ensure namespaces without their own start page (plain text / non-linked .li)
+      // match the exact spacing, typography, and alignment of linked sidebar entries.
+      li > .li:not(:has(a)) {
+        padding: 0.4rem 0.75rem;
+        border-radius: var(--bs-radius-4);
+        color: var(--bs-fg-1);
+        font-size: inherit;
+        font-weight: 500;
+        line-height: 1.4;
+
+        strong {
+          font-weight: 600;
+        }
+      }
+
+      // Scope block-link styling strictly to DokuWiki's direct list item link structure
+      // so third-party tree widgets (e.g. Fancytree / indexmenu) are not distorted.
+      li > a,
+      li > .li > a,
+      li > .li > strong > a,
+      li > .li > em > a,
+      li > .li > .curid > a,
+      li > .li > .curid > strong > a,
+      li > .li > .curid > em > a {
         display: block;
         width: 100%;
         padding: 0.4rem 0.75rem;
         border-radius: var(--bs-radius-4);
         color: var(--bs-fg-1);
+        font-weight: 500;
         text-decoration: none;
         line-height: 1.4;
         transition: background-color 0.14s ease, color 0.14s ease;
@@ -834,13 +926,29 @@
           background-color: var(--bs-bg-2);
           color: var(--bs-fg-body);
         }
+
+        // Keep missing-start-page namespace links consistent in sidebar (no jarring red underline)
+        &.wikilink2 {
+          color: var(--bs-fg-2);
+          border-bottom: 0;
+
+          &:hover {
+            color: var(--bs-fg-body);
+          }
+        }
       }
 
       li.active > a,
       li.active > .li > a,
-      a[data-wiki-curid="true"],
-      a[aria-current="page"],
-      .curid > a {
+      li > a[data-wiki-curid="true"],
+      li > a[aria-current="page"],
+      li > .li > a[data-wiki-curid="true"],
+      li > .li > a[aria-current="page"],
+      li > .li > strong > a[aria-current="page"],
+      li > .li > em > a[aria-current="page"],
+      li > .li > .curid > a,
+      li > .li > .curid > strong > a,
+      li > .li > .curid > em > a {
         background-color: var(--bs-primary-bg-subtle);
         color: var(--bs-primary-fg);
         font-weight: 600;

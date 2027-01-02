@@ -22,6 +22,7 @@ if ($sidebarPage === null) {
 }
 
 $stickyClass = $tpl->getBool('sidebarSticky', true) ? ' dw-sidebar-sticky' : '';
+$sidebarCollapsible = $tpl->getBool('sidebarCollapsible', false);
 $styleClass = 'dw-sidebar-' . $tpl->getSidebarStyle();
 $asideId = $side === 'left' ? 'dokuwiki__aside' : 'dokuwiki__rightaside';
 $headerFile = $side === 'left' ? 'sidebarheader.html' : 'rightsidebarheader.html';
@@ -35,6 +36,22 @@ $sidebarHtml = $tpl->markCurrentLinks((string) ob_get_clean());
 ?>
 <aside id="<?php echo $asideId; ?>" class="dw-sidebar <?php echo hsc($styleClass); ?> d-none lg:d-block" aria-label="<?php echo hsc($lang['sidebar'] ?? 'Sidebar'); ?>">
     <div class="dw-sidebar-inner<?php echo $stickyClass; ?>">
+        <?php if ($sidebarCollapsible): ?>
+            <div class="dw-sidebar-header d-flex align-items-center justify-content-between gap-2">
+                <span class="dw-sidebar-title"><?php echo hsc($lang['sidebar'] ?? 'Sidebar'); ?></span>
+                <button
+                    type="button"
+                    class="dw-panel-toggle-btn"
+                    data-dw-sidebar-toggle="<?php echo $side; ?>"
+                    aria-controls="<?php echo $asideId; ?>"
+                    aria-expanded="true"
+                    aria-label="<?php echo hsc($tpl->lang('sidebar_hide')); ?>"
+                    title="<?php echo hsc($tpl->lang('sidebar_hide')); ?>"
+                >
+                    <?php echo bs6_icon($side === 'right' ? 'chevron-right' : 'chevron-left'); ?>
+                </button>
+            </div>
+        <?php endif; ?>
         <div class="dw-sidebar-body">
             <?php echo $sidebarHtml; ?>
         </div>

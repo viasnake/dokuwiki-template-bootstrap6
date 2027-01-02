@@ -18,7 +18,7 @@ $logoUrl = $tpl->getBrandLogoUrl();
 $navbarPage = $tpl->getNavbarPage();
 $siteItems = $tpl->shouldShow('showSiteTools') ? $tpl->getSiteMenuItems() : [];
 $userItems = $tpl->getUserMenuItems();
-$primaryPageItem = (!empty($ACT) && $tpl->getBool('showNavbarEditAction', false) && $tpl->getPageToolsStyle() !== 'none') ? $tpl->getPrimaryPageMenuItem() : null;
+$primaryPageItem = (!empty($ACT) && $tpl->getBool('showNavbarEditAction', false) && $tpl->shouldShow('showPageTools')) ? $tpl->getPrimaryPageMenuItem() : null;
 $addNewPageHtml = $tpl->canShowAddNewPage() ? $tpl->renderAddNewPageForm() : '';
 $hasMobileSidebar = $tpl->getPrimaryMobileSidebarSide() !== null;
 $searchStyle = $tpl->getSearchStyle();
@@ -146,6 +146,7 @@ $showColorSwitcher = $tpl->getBool('showColorModeSwitcher', true);
                         <?php endif; ?>
 
                         <ul class="nav navbar-nav flex-column lg:flex-row align-items-stretch lg:align-items-center gap-1">
+                            <?php tpl_includeFile('navbar_items.html'); ?>
                             <?php if ($addNewPageHtml !== ''): ?>
                                 <li class="nav-item" id="dw__addnewpage">
                                     <button

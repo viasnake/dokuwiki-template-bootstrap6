@@ -91,6 +91,9 @@ foreach ([
     '#media__popup_content',
     'insitu-footnote',
     'data-dw-toc-hidden',
+    'data-dw-sidebar-hidden',
+    'data-dw-rightsidebar-hidden',
+    'data-bs6-table-width',
     'div.addnewpage',
     '.plugin__captcha_wrapper',
     'h3.changes',
@@ -110,6 +113,7 @@ foreach ([
     '.htContextMenu',
     '.indexmenu_js2',
     '.indexmenu_nojs',
+    '#overlay',
 ] as $feature) {
     check(str_contains($css, $feature), "Compiled CSS contains '{$feature}'");
 }
@@ -122,8 +126,9 @@ $tokenSelectors = [
     'data-bs6-navbar'  => ['surface', 'dark', 'accent', 'transparent'],
     'data-bs6-radius'  => ['sharp', 'rounded', 'pill'],
     'data-bs6-font'    => ['system', 'serif', 'mono'],
-    'data-bs6-size'    => ['compact', 'comfortable'],
-    'data-bs6-reading' => ['wide', 'full'],
+    'data-bs6-size'        => ['compact', 'comfortable'],
+    'data-bs6-reading'     => ['wide', 'full'],
+    'data-bs6-table-width' => ['auto'],
 ];
 foreach ($tokenSelectors as $attr => $values) {
     foreach ($values as $v) {
@@ -217,6 +222,18 @@ check($tpl->canShowAddNewPage() === false, 'canShowAddNewPage() returns false wh
 $GLOBALS['_test_conf']['showAddNewPage'] = 'always';
 check($tpl->canShowAddNewPage() === false, 'canShowAddNewPage() safely returns false when plugin_isdisabled is unavailable');
 
+// 3e. Admin TOC link escaping (prevent double-encoding '&amp;' from wl() in plugins like plugin:advanced)
+$GLOBALS['ID'] = 'start';
+$_GET = ['do' => 'admin', 'page' => 'advanced_config', 'tab' => 'hook'];
+$adminTocHtml = $tpl->renderTocList([
+    ['link' => '/doku.php?id=start&amp;do=admin&amp;page=advanced_config&amp;tab=config', 'title' => 'Configurations', 'level' => 1],
+    ['link' => '/doku.php?id=start&amp;do=admin&amp;page=advanced_config&amp;tab=hook', 'title' => 'Template Hooks', 'level' => 1],
+]);
+check(!str_contains($adminTocHtml, '&amp;amp;'), 'renderTocList() does not double-encode &amp; in admin plugin links');
+check(str_contains($adminTocHtml, 'href="/doku.php?id=start&amp;do=admin&amp;page=advanced_config&amp;tab=config"'), 'renderTocList() preserves valid wl() query separators');
+check(str_contains($adminTocHtml, 'class="nav-link active" href="/doku.php?id=start&amp;do=admin&amp;page=advanced_config&amp;tab=hook" aria-current="page"'), 'renderTocList() highlights active admin TOC tab even when id is implicit');
+$_GET = [];
+
 // ---------------------------------------------------------------------------
 // 4. Live DokuWiki HTTP Integration Tests
 // ---------------------------------------------------------------------------
@@ -240,8 +257,14 @@ if ($pingStatus !== 200) {
 }
 
 $httpCases = [
-    ['default modern + left rail + aside TOC', 'id=start', ['data-bs6-preset="modern"', 'id="dokuwiki__aside"', 'id="dw__toc"', 'data-dw-copy-url="' . $baseUrl . '/feed.php"'], ['id="dokuwiki__rightaside"', 'data-dw-toc-toggle', 'dw-edge-restore-toc', 'dw-nav-page-action', 'href="' . $baseUrl . '/feed.php" class="menu-item']],
+    ['default modern + left rail + aside TOC', 'id=start', ['data-bs6-preset="modern"', 'data-bs6-table-width="full"', 'id="dokuwiki__aside"', 'id="dw__toc"', 'data-dw-copy-url="' . $baseUrl . '/feed.php"'], ['id="dokuwiki__rightaside"', 'data-dw-toc-toggle', 'dw-edge-restore-toc', 'data-dw-sidebar-toggle', 'dw-edge-restore-sidebar', 'dw-nav-page-action', 'href="' . $baseUrl . '/feed.php" class="menu-item']],
     ['tocCollapsible=1 and showNavbarEditAction=1 enable controls', 'id=start&_bs6_toccol=1&_bs6_navedit=1', ['id="dw__toc"', 'data-dw-toc-toggle', 'dw-edge-restore-toc', 'dw-nav-page-action'], []],
+    ['showNavbarEditAction=1 stays visible when pageToolsStyle=none', 'id=start&_bs6_tools=none&_bs6_navedit=1', ['dw-nav-page-action'], ['id="dw__pagetools"']],
+    ['showNavbarEditAction=1 respects showPageTools=never', 'id=start&_bs6_tools=none&_bs6_showtools=never&_bs6_navedit=1', [], ['dw-nav-page-action', 'id="dw__pagetools"']],
+    ['showNavbarEditAction=1 respects showPageTools=logged when logged out', 'id=start&_bs6_tools=none&_bs6_showtools=logged&_bs6_navedit=1', [], ['dw-nav-page-action', 'id="dw__pagetools"']],
+    ['sidebarCollapsible=1 enables desktop sidebar toggle & restore controls', 'id=start&_bs6_sbcol=1', ['data-dw-sidebar-toggle="left"', 'dw-edge-restore-sidebar'], ['dw-edge-restore-rightsidebar']],
+    ['sidebarCollapsible=1 with both sidebars emits both edge restore tabs', 'id=start&_bs6_sbpos=both&_bs6_sbcol=1', ['data-dw-sidebar-toggle="left"', 'data-dw-sidebar-toggle="right"', 'dw-edge-restore-sidebar', 'dw-edge-restore-rightsidebar'], []],
+    ['tableWidth=auto sets independent data-bs6-table-width attribute', 'id=start&_bs6_width=fluid&_bs6_reading=full&_bs6_tblwidth=auto', ['dw-container-fluid', 'data-bs6-reading="full"', 'data-bs6-table-width="auto"'], []],
     ['classic + clean orthogonality', 'id=start&_bs6_preset=classic&_bs6_surface=clean', ['data-bs6-preset="classic"', 'dw-surface-clean'], ['data-bs6-surface="card"']],
     ['flatly + surface dark navbar', 'id=start&_bs6_preset=flatly&_bs6_navbar=surface', ['data-dw-navbar-style="surface" data-bs-theme="dark"'], []],
     ['flatly + transparent navbar stays light', 'id=start&_bs6_preset=flatly&_bs6_navbar=transparent', ['data-dw-navbar-style="transparent"'], ['data-dw-navbar-style="transparent" data-bs-theme="dark"']],

@@ -15,7 +15,7 @@ $tpl = bs6_tpl();
 $style = $tpl->getPageToolsStyle();
 $showIcons = $tpl->getBool('showPageIcons', true);
 
-if ($style === 'none' && !$showIcons) {
+if ($style === 'none') {
     return;
 }
 

@@ -297,7 +297,7 @@ function initSearchFilters() {
 
 function initScrollSpy() {
   const tocNav = document.querySelector('#dw__toc .dw-toc-nav');
-  if (!tocNav) return;
+  if (!tocNav || !tocNav.querySelector('a[href^="#"]')) return;
 
   const navbar = document.getElementById('dw__navbar');
   const offsetPx = (navbar ? navbar.offsetHeight : 56) + 24;
@@ -595,14 +595,12 @@ function initMobileSidebarDrawer() {
   mq.addEventListener('change', (e) => sync(e.matches));
 }
 
-function initTocToggle() {
+function initCollapsiblePanel({ attr, storageKey, selector, onShow = null }) {
   const root = document.documentElement;
-  const storageKey = 'dw-bs6-toc-hidden';
-  const attr = 'data-dw-toc-hidden';
 
   const syncButtons = () => {
     const hidden = root.getAttribute(attr) === '1';
-    document.querySelectorAll('[data-dw-toc-toggle]').forEach((btn) => {
+    document.querySelectorAll(selector).forEach((btn) => {
       btn.setAttribute('aria-expanded', String(!hidden));
     });
   };
@@ -611,7 +609,7 @@ function initTocToggle() {
 
   document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
-    if (!target || !target.closest('[data-dw-toc-toggle]')) return;
+    if (!target || !target.closest(selector)) return;
 
     const nextHidden = root.getAttribute(attr) !== '1';
     if (nextHidden) {
@@ -629,14 +627,37 @@ function initTocToggle() {
       // Storage may be unavailable
     }
     syncButtons();
-    if (!nextHidden) {
+    if (!nextHidden && typeof onShow === 'function') {
+      onShow();
+    }
+  });
+}
+
+function initCollapsiblePanels() {
+  initCollapsiblePanel({
+    attr: 'data-dw-sidebar-hidden',
+    storageKey: 'dw-bs6-sidebar-hidden',
+    selector: '[data-dw-sidebar-toggle="left"]',
+  });
+
+  initCollapsiblePanel({
+    attr: 'data-dw-rightsidebar-hidden',
+    storageKey: 'dw-bs6-rightsidebar-hidden',
+    selector: '[data-dw-sidebar-toggle="right"]',
+  });
+
+  initCollapsiblePanel({
+    attr: 'data-dw-toc-hidden',
+    storageKey: 'dw-bs6-toc-hidden',
+    selector: '[data-dw-toc-toggle]',
+    onShow: () => {
       const spy = ScrollSpy.getInstance(document.body);
       if (spy) {
         spy.refresh();
       } else {
         initScrollSpy();
       }
-    }
+    },
   });
 }
 
@@ -644,7 +665,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initColorModeSwitcher();
   initNavbarHeightSync();
   initMobileSidebarDrawer();
-  initTocToggle();
+  initCollapsiblePanels();
   initCommandSearchDialog();
   initSearchFilters();
   initModernToolbarIcons();

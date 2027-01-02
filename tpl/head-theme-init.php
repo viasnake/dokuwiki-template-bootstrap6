@@ -17,6 +17,7 @@ if (!defined('DOKU_INC')) {
 
 $tpl = bs6_tpl();
 $switcherEnabled = $tpl->getBool('showColorModeSwitcher', true);
+$sidebarCollapsible = $tpl->getBool('sidebarCollapsible', false);
 $tocCollapsible = $tpl->getBool('tocCollapsible', false);
 $effectiveColorMode = $tpl->getEffectiveColorMode();
 $hasThemeCookie = $switcherEnabled && isset($_COOKIE['dw_bs6_theme']) && in_array((string) $_COOKIE['dw_bs6_theme'], ['auto', 'light', 'dark'], true);
@@ -60,6 +61,14 @@ $hasThemeCookie = $switcherEnabled && isset($_COOKIE['dw_bs6_theme']) && in_arra
   }
   meta.setAttribute('content', resolved);
   try {
+    if (<?php echo $sidebarCollapsible ? 'true' : 'false'; ?>) {
+      if (localStorage.getItem('dw-bs6-sidebar-hidden') === '1') {
+        root.setAttribute('data-dw-sidebar-hidden', '1');
+      }
+      if (localStorage.getItem('dw-bs6-rightsidebar-hidden') === '1') {
+        root.setAttribute('data-dw-rightsidebar-hidden', '1');
+      }
+    }
     if (<?php echo $tocCollapsible ? 'true' : 'false'; ?> && localStorage.getItem('dw-bs6-toc-hidden') === '1') {
       root.setAttribute('data-dw-toc-hidden', '1');
     }

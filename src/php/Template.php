@@ -132,6 +132,11 @@ final class Template
         return $this->getChoice('readingWidth', ['optimal', 'wide', 'full'], 'optimal');
     }
 
+    public function getTableWidth(): string
+    {
+        return $this->getChoice('tableWidth', ['full', 'auto'], 'full');
+    }
+
     public function getSearchStyle(): string
     {
         if (function_exists('actionOK') && !actionOK('search')) {
@@ -189,6 +194,7 @@ final class Template
             'data-bs6-font'              => $this->getChoice('fontFamily', ['sans', 'system', 'serif', 'mono'], 'sans'),
             'data-bs6-size'              => $this->getChoice('fontSize', ['compact', 'default', 'comfortable'], 'default'),
             'data-bs6-reading'           => $this->getReadingWidth(),
+            'data-bs6-table-width'       => $this->getTableWidth(),
             'class'                      => 'no-js',
         ];
 
@@ -381,7 +387,9 @@ final class Template
     {
         global $TOC, $ACT, $ID, $REV, $INFO, $conf;
 
-        if ($this->getChoice('tocLayout', ['aside', 'inline', 'none'], 'aside') === 'none') {
+        // Admin plugins (e.g. Configuration Manager, Advanced) use getTOC() as their primary navigation,
+        // so keep admin TOCs available even when page TOCs are hidden via tocLayout='none'.
+        if ($ACT !== 'admin' && $this->getChoice('tocLayout', ['aside', 'inline', 'none'], 'aside') === 'none') {
             return [];
         }
 
@@ -420,23 +428,83 @@ final class Template
 
         $html = '<ul class="toc nav flex-column">';
         $minLevel = min(array_map(static fn($i) => (int) ($i['level'] ?? 1), $items));
+        $hasHashLinks = false;
+        foreach ($items as $item) {
+            if (empty($item['link']) || str_starts_with((string) $item['link'], '#')) {
+                $hasHashLinks = true;
+                break;
+            }
+        }
 
         foreach (array_values($items) as $idx => $item) {
             $level = max(0, (int) ($item['level'] ?? $minLevel) - $minLevel);
-            $href = !empty($item['link'])
+            $hasExplicitLink = !empty($item['link']);
+            $rawHref = $hasExplicitLink
                 ? (string) $item['link']
                 : '#' . ltrim((string) ($item['hid'] ?? ''), '#');
+            // DokuWiki's wl() returns HTML-encoded '&amp;' by default; disable double-encoding
+            // so admin plugin TOC links (e.g. plugin:advanced) are not broken into '&amp;amp;'.
+            $safeHref = htmlspecialchars($rawHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
             $title = hsc((string) ($item['title'] ?? ''));
             $indent = $level > 0 ? ' style="padding-inline-start:' . ($level * 0.85) . 'rem"' : '';
-            $linkClass = $idx === 0 ? 'nav-link active' : 'nav-link';
+
+            $isActive = false;
+            $isCurrentPage = false;
+            if ($hasHashLinks && (!$hasExplicitLink || str_starts_with($rawHref, '#'))) {
+                $isActive = ($idx === 0);
+            } elseif ($hasExplicitLink && !str_starts_with($rawHref, '#')) {
+                $isCurrentPage = $this->isCurrentTocLink($rawHref);
+                $isActive = $isCurrentPage;
+            }
+
+            $linkClass = $isActive ? 'nav-link active' : 'nav-link';
+            $ariaCurrent = $isCurrentPage ? ' aria-current="page"' : '';
 
             $html .= '<li class="nav-item"' . $indent . '>';
-            $html .= '<a class="' . $linkClass . '" href="' . hsc($href) . '">' . $title . '</a>';
+            $html .= '<a class="' . $linkClass . '" href="' . $safeHref . '"' . $ariaCurrent . '>' . $title . '</a>';
             $html .= '</li>';
         }
 
         $html .= '</ul>';
         return $html;
+    }
+
+    /**
+     * Check whether an external/admin TOC link matches the active request query parameters.
+     */
+    private function isCurrentTocLink(string $rawHref): bool
+    {
+        global $ID;
+
+        $decoded = html_entity_decode($rawHref, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $query = (string) parse_url($decoded, PHP_URL_QUERY);
+        if ($query === '' || empty($_GET)) {
+            return false;
+        }
+
+        parse_str($query, $linkParams);
+        if (empty($linkParams)) {
+            return false;
+        }
+
+        foreach ($linkParams as $key => $val) {
+            if ($key === 'sectok') {
+                continue;
+            }
+            if (is_array($val)) {
+                return false;
+            }
+            if ($key === 'id') {
+                $actual = $_GET['id'] ?? ($ID ?? null);
+            } else {
+                $actual = $_GET[$key] ?? null;
+            }
+            if ($actual === null || is_array($actual) || (string) $actual !== (string) $val) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

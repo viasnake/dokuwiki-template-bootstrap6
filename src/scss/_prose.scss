@@ -323,6 +323,19 @@
       }
     }
 
+    // Independent content-fitted table width when tableWidth="auto"
+    :root[data-bs6-table-width="auto"] & {
+      div.table:has(> table.inline) {
+        width: fit-content;
+        max-width: 100%;
+      }
+
+      table.inline {
+        width: auto;
+        max-width: 100%;
+      }
+    }
+
     // Optical alignment for small inline icons, smileys, and avatars next to Japanese/Latin text
     img.icon,
     img.smiley,

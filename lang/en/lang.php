@@ -8,6 +8,8 @@
 $lang['menu']                 = 'Menu';
 $lang['navigation']           = 'Navigation';
 $lang['sidebar_toggle']       = 'Toggle sidebar';
+$lang['sidebar_hide']         = 'Hide sidebar';
+$lang['sidebar_show']         = 'Show sidebar';
 $lang['toc_title']            = 'On this page';
 $lang['toc_hide']             = 'Hide table of contents';
 $lang['toc_show']             = 'Show table of contents';
